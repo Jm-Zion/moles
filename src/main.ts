@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Client, type Room } from 'colyseus.js';
-import { HEIGHT, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
+import { HEIGHT, MOUND_CENTERS, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
 import backgroundSource from '../assets/Fond.dc.html?raw';
 import moleSource from '../assets/Taupes.dc.html?raw';
 import moundSource from '../assets/Motte.dc.html?raw';
@@ -191,6 +191,7 @@ function createRenderer() {
           if (!data?.game) return;
           const game = data.game;
           if (lastHoles !== game.holes.length) {
+            const newHoles = game.holes.slice(lastHoles);
             lastHoles = game.holes.length;
             context.clearRect(0, 0, WIDTH, HEIGHT);
             context.fillStyle = '#a97855';
@@ -201,8 +202,7 @@ function createRenderer() {
               context.save(); context.clip();
               const mound = scene.textures.get('mound').getSourceImage();
               if (mound instanceof HTMLImageElement || mound instanceof HTMLCanvasElement) {
-                context.drawImage(mound, 0, 285, 300, 152);
-                context.drawImage(mound, 500, 285, 300, 152);
+                for (const cx of MOUND_CENTERS) context.drawImage(mound, cx - 150, 285, 300, 152);
               }
               context.restore();
             }
@@ -213,6 +213,14 @@ function createRenderer() {
             for (const hole of game.holes) { context.beginPath(); context.arc(hole.x, hole.y, hole.r, 0, Math.PI * 2); context.fill(); }
             context.globalCompositeOperation = 'source-over';
             texture.refresh();
+            for (const hole of newHoles) {
+              for (let i = 0; i < 10; i++) {
+                const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
+                const dist = 30 + Math.random() * 25;
+                const p = scene.add.circle(hole.x, hole.y, 2 + Math.random() * 3, 0x8a5631).setDepth(10);
+                scene.tweens.add({ targets: p, x: hole.x + Math.cos(a) * dist, y: hole.y + Math.sin(a) * dist + 25, alpha: 0, duration: 450 + Math.random() * 200, onComplete: () => p.destroy() });
+              }
+            }
           }
           graphics.clear();
           graphics.fillStyle(0x558fa9, 1); graphics.fillRect(0, WATER, WIDTH, HEIGHT - WATER);

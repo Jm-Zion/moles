@@ -2,9 +2,22 @@ export const WIDTH = 800;
 export const HEIGHT = 480;
 export const WATER = 450;
 export const TURN_SECONDS = 30;
+export const MAX_JUMPS = 2;
+export const MOUND_CENTERS = [150, 650];
 export const PLAYER_MOLES = [0, 2, 1, 3] as const;
 const RADIUS = 9;
 const DT = 1 / 30;
+const MOUND_WIDTH = 290;
+const MOUND_RISE = 34;
+
+function moundHeight(x: number): number {
+  let h = 0;
+  for (const cx of MOUND_CENTERS) {
+    const d = Math.abs(x - cx) / (MOUND_WIDTH / 2);
+    if (d < 1) h += Math.cos(d * Math.PI / 2) ** 2 * MOUND_RISE;
+  }
+  return h;
+}
 
 export interface Team {
   name: string;
@@ -21,11 +34,11 @@ export interface Game {
   moles: Mole[]; holes: Hole[]; active: number; seconds: number;
   phase: 'playing' | 'projectile' | 'settling' | 'finished';
   projectile: Projectile | null; winner: number | null; settle: number;
-  moves: number[];
+  moves: number[]; jumps: number;
 }
 
 export function surface(x: number): number {
-  return 310 + Math.sin(x / 85) * 20 + Math.sin(x / 37) * 8;
+  return 310 + Math.sin(x / 85) * 20 + Math.sin(x / 37) * 8 - moundHeight(x);
 }
 
 export function solid(x: number, y: number, holes: Hole[]): boolean {
@@ -41,7 +54,7 @@ export function createGame(teams: Team[]): Game {
       team: Math.floor(i / 2), name: teams[Math.floor(i / 2)].moles[i % 2], grounded: false,
     })),
     holes: [], active: 0, seconds: TURN_SECONDS, phase: 'playing',
-    projectile: null, winner: null, settle: 0, moves: [1, 0],
+    projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0,
   };
 }
 
@@ -117,6 +130,7 @@ function nextTurn(game: Game): void {
   const candidates = game.moles.map((m, i) => ({ m, i })).filter(({ m }) => m.team === nextTeam && m.hp > 0);
   game.active = candidates[game.moves[nextTeam] % candidates.length].i;
   game.moves[nextTeam]++;
+  game.jumps = 0;
   game.phase = 'playing';
   game.seconds = TURN_SECONDS;
 }
@@ -174,8 +188,9 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
 
 export function jump(game: Game, actor: number): void {
   const mole = game.moles[game.active];
-  if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded) {
+  if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded && game.jumps < MAX_JUMPS) {
     mole.vy = -180;
     mole.grounded = false;
+    game.jumps++;
   }
 }

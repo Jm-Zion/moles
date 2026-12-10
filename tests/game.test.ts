@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { createGame, explode, fire, jump, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
+import { createGame, explode, fire, jump, MAX_JUMPS, MOUND_CENTERS, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
 
 const teams: Team[] = [
   { name: 'A', color: '#ef6b73', moles: ['A1', 'A2'] },
@@ -91,5 +91,32 @@ describe('partie', () => {
     assert.equal(game.moles[0].vy, 0);
     jump(game, 0);
     assert.ok(game.moles[0].vy < 0);
+  });
+
+  it('limite le nombre de sauts par tour', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    assert.equal(game.moles[0].grounded, true);
+    jump(game, 0);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    assert.equal(game.moles[0].grounded, true);
+    jump(game, 0);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    assert.equal(game.moles[0].grounded, true);
+    jump(game, 0);
+    assert.equal(game.jumps, MAX_JUMPS);
+    assert.equal(game.moles[0].vy, 0);
+  });
+
+  it('rend les mottes de terre solides et destructibles', () => {
+    const game = createGame(teams);
+    const cx = MOUND_CENTERS[0];
+    const moundTop = surface(cx);
+    const baseTop = 310;
+    assert.ok(moundTop < baseTop, 'la motte surélève la surface');
+    assert.equal(solid(cx, moundTop + 5, game.holes), true);
+    assert.equal(solid(cx, moundTop - 2, game.holes), false);
+    explode(game, cx, moundTop + 10);
+    assert.equal(solid(cx, moundTop + 5, game.holes), false);
   });
 });
