@@ -202,7 +202,8 @@ function createRenderer() {
               context.save(); context.clip();
               const mound = scene.textures.get('mound').getSourceImage();
               if (mound instanceof HTMLImageElement || mound instanceof HTMLCanvasElement) {
-                for (const cx of MOUND_CENTERS) context.drawImage(mound, cx - 150, 285, 300, 152);
+                // shortcut: aligns hump top (image y≈15) with the raised surface so the mound reads as a bump, not a buried decal.
+                for (const cx of MOUND_CENTERS) context.drawImage(mound, cx - 150, surface(cx) - 15, 300, 152);
               }
               context.restore();
             }
