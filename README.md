@@ -1,6 +1,6 @@
 # Moles
 
-Prototype de jeu de combat 2D en ligne : deux équipes de taupes, une carte destructible et un bazooka. Le serveur Colyseus fait autorité sur la partie ; Phaser affiche l'état reçu. Le décor et les poses des taupes utilisent les SVG des planches dans `assets/`.
+Prototype de jeu de combat 2D en ligne : quatre joueurs, deux équipes, une carte destructible et un bazooka. Chaque joueur contrôle sa propre taupe. Le serveur Colyseus fait autorité sur la partie ; Phaser affiche l'état reçu. Le décor et les poses des taupes utilisent les SVG des planches dans `assets/`.
 
 ## Démarrer
 
@@ -11,9 +11,9 @@ npm install
 npm run dev
 ```
 
-Ouvrir l'adresse affichée par Vite, généralement <http://localhost:5173>, dans deux navigateurs. Créer un salon dans le premier, puis rejoindre avec son code dans le second. Chaque joueur prépare son équipe et clique sur « Je suis prêt » ; l'hôte lance la partie.
+Ouvrir l'adresse affichée par Vite, généralement <http://localhost:5173>, dans quatre navigateurs. Créer un salon dans le premier, puis le rejoindre avec son code dans les trois autres. Les joueurs rejoignent alternativement les deux équipes. Chacun nomme sa taupe ; le premier joueur de chaque équipe choisit aussi son nom et sa couleur. Les quatre joueurs cliquent sur « Je suis prêt », puis l'hôte lance la partie.
 
-Pour jouer depuis un autre appareil du même réseau, ouvrir l'adresse réseau affichée par Vite. Les deux appareils doivent pouvoir joindre le serveur sur le port **2567**. Le serveur écoute sur ce port par défaut ; `PORT` permet de le modifier. Si son adresse diffère de celle du client, définir `VITE_SERVER_URL` avant de démarrer Vite, par exemple :
+Pour jouer depuis d'autres appareils du même réseau, ouvrir l'adresse réseau affichée par Vite. Tous les appareils doivent pouvoir joindre le serveur sur le port **2567**. Le serveur écoute sur ce port par défaut ; `PORT` permet de le modifier. Si son adresse diffère de celle du client, définir `VITE_SERVER_URL` avant de démarrer Vite, par exemple :
 
 ```sh
 VITE_SERVER_URL=ws://192.168.1.10:2567 npm run dev

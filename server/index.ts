@@ -1,65 +1,78 @@
 import { Server, Room, type Client } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
-import { createGame, fire, jump, tick, type Game, type Team } from '../shared/game';
+import { createGame, fire, jump, PLAYER_MOLES, tick, type Game, type Team } from '../shared/game';
 
 const COLORS = ['#ef6b73', '#4f9fe8', '#ffc857', '#8bcf8b', '#c996e8', '#ff9b55'];
-type Player = { id: string; team: Team; valid: boolean };
+type Player = { id: string; mole: number; ready: boolean; valid: boolean };
 
 class MolesRoom extends Room {
-  maxClients = 2;
+  maxClients = 4;
   players: Player[] = [];
+  teams: Team[] = [
+    { name: 'Équipe 1', color: COLORS[0], moles: ['Taupe 1', 'Taupe 2'] },
+    { name: 'Équipe 2', color: COLORS[1], moles: ['Taupe 3', 'Taupe 4'] },
+  ];
   game: Game | null = null;
   direction = 0;
   ticks = 0;
 
   onCreate() {
     this.onMessage('sync', client => this.sendState(client));
-    this.onMessage('team', (client, data: unknown) => {
-      const player = this.players.find(p => p.id === client.sessionId);
+    this.onMessage('profile', (client, data: unknown) => {
+      const seat = this.players.findIndex(p => p.id === client.sessionId);
+      const player = this.players[seat];
       if (!player || this.game || !data || typeof data !== 'object') return;
-      player.team.ready = false;
+      player.ready = false;
       player.valid = false;
       const input = data as Record<string, unknown>;
-      if (typeof input.name !== 'string' || !Array.isArray(input.moles) || input.moles.length !== 2 ||
-          !input.moles.every(n => typeof n === 'string') || typeof input.color !== 'string') {
+      const teamIndex = Math.floor(player.mole / 2);
+      const team = this.teams[teamIndex];
+      const captain = seat < 2;
+      if (typeof input.mole !== 'string' || (captain && (typeof input.name !== 'string' || typeof input.color !== 'string'))) {
         this.sendAll();
         return;
       }
-      const name = input.name.trim();
-      const moles = input.moles.map(n => (n as string).trim());
-      if (!name || name.length > 20 || moles.some(n => !n || n.length > 16) || !COLORS.includes(input.color)) {
-        client.send('error', 'Vérifie les noms et la couleur de ton équipe.');
+      const mole = input.mole.trim();
+      const name = captain ? (input.name as string).trim() : team.name;
+      const color = captain ? input.color as string : team.color;
+      if (!mole || mole.length > 16 || !name || name.length > 20 || !COLORS.includes(color)) {
+        client.send('error', 'Vérifie le nom de ta taupe et les réglages de ton équipe.');
         this.sendAll();
         return;
       }
-      player.team = { name, moles: [moles[0], moles[1]], color: input.color, ready: false };
+      if (name !== team.name || color !== team.color) {
+        for (const teammate of this.players) if (Math.floor(teammate.mole / 2) === teamIndex) teammate.ready = false;
+      }
+      team.name = name;
+      team.color = color;
+      team.moles[player.mole % 2] = mole;
       player.valid = true;
       this.sendAll();
     });
     this.onMessage('ready', client => {
       const player = this.players.find(p => p.id === client.sessionId);
       if (!player || !player.valid || this.game) return;
-      player.team.ready = !player.team.ready;
+      player.ready = !player.ready;
       this.sendAll();
     });
     this.onMessage('start', client => {
-      if (this.game || this.players[0]?.id !== client.sessionId || this.players.length !== 2 || !this.players.every(p => p.team.ready)) return;
-      this.game = createGame(this.players.map(p => p.team));
+      if (this.game || this.players[0]?.id !== client.sessionId || this.players.length !== 4 || !this.players.every(p => p.ready)) return;
+      this.game = createGame(this.teams);
       this.lock();
       this.sendAll();
     });
     this.onMessage('move', (client, value: unknown) => {
-      const team = this.players.findIndex(p => p.id === client.sessionId);
-      if (!this.game || this.game.phase !== 'playing' || this.game.moles[this.game.active].team !== team) return;
+      const player = this.players.find(p => p.id === client.sessionId);
+      if (!this.game || !player || this.game.phase !== 'playing' || this.game.active !== player.mole) return;
       if (value === -1 || value === 0 || value === 1) this.direction = value;
     });
     this.onMessage('jump', client => {
-      if (this.game) jump(this.game, this.players.findIndex(p => p.id === client.sessionId));
+      if (this.game) jump(this.game, this.players.find(p => p.id === client.sessionId)?.mole ?? -1);
     });
     this.onMessage('fire', (client, data: unknown) => {
       if (!this.game || !data || typeof data !== 'object') return;
       const { angle, power } = data as Record<string, unknown>;
-      if (typeof angle === 'number' && typeof power === 'number' && fire(this.game, this.players.findIndex(p => p.id === client.sessionId), angle, power)) {
+      if (typeof angle === 'number' && typeof power === 'number' && fire(this.game, this.players.find(p => p.id === client.sessionId)?.mole ?? -1, angle, power)) {
         this.direction = 0;
         this.sendAll();
       }
@@ -74,10 +87,7 @@ class MolesRoom extends Room {
   }
 
   onJoin(client: Client) {
-    const i = this.players.length;
-    this.players.push({ id: client.sessionId, valid: true, team: {
-      name: `Équipe ${i + 1}`, color: COLORS[i], moles: [`Taupe ${i * 2 + 1}`, `Taupe ${i * 2 + 2}`], ready: false,
-    } });
+    this.players.push({ id: client.sessionId, mole: PLAYER_MOLES[this.players.length], ready: false, valid: true });
     this.sendAll();
   }
 
@@ -91,7 +101,7 @@ class MolesRoom extends Room {
   sendState(client: Client) {
     client.send('snapshot', {
       seat: this.players.findIndex(p => p.id === client.sessionId),
-      teams: this.players.map(p => p.team), game: this.game,
+      teams: this.teams, players: this.players.map(({ mole, ready }) => ({ mole, ready })), game: this.game,
     });
   }
 
@@ -103,5 +113,5 @@ class MolesRoom extends Room {
 const port = Number(process.env.PORT || 2567);
 const server = new Server({ transport: new WebSocketTransport({ maxPayload: 4096 }) });
 server.define('moles', MolesRoom);
-server.listen(port);
+await server.listen(port);
 console.log(`Serveur Moles sur le port ${port}`);

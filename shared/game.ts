@@ -2,6 +2,7 @@ export const WIDTH = 800;
 export const HEIGHT = 480;
 export const WATER = 450;
 export const TURN_SECONDS = 30;
+export const PLAYER_MOLES = [0, 2, 1, 3] as const;
 const RADIUS = 9;
 const DT = 1 / 30;
 
@@ -9,7 +10,6 @@ export interface Team {
   name: string;
   color: string;
   moles: [string, string];
-  ready: boolean;
 }
 export interface Hole { x: number; y: number; r: number }
 export interface Mole {
@@ -93,9 +93,9 @@ export function explode(game: Game, x: number, y: number): void {
   game.settle = 0;
 }
 
-export function fire(game: Game, team: number, angle: number, power: number): boolean {
+export function fire(game: Game, actor: number, angle: number, power: number): boolean {
   const mole = game.moles[game.active];
-  if (game.phase !== 'playing' || mole.team !== team || !Number.isFinite(angle) || !Number.isFinite(power)) return false;
+  if (game.phase !== 'playing' || game.active !== actor || !Number.isFinite(angle) || !Number.isFinite(power)) return false;
   angle = Math.max(-180, Math.min(0, angle));
   power = Math.max(120, Math.min(300, power));
   const radians = angle * Math.PI / 180;
@@ -162,7 +162,7 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
     ...game, moles: game.moles.map(mole => ({ ...mole })),
     holes: [...game.holes], moves: [...game.moves], projectile: null,
   };
-  if (!fire(preview, preview.moles[preview.active].team, angle, power)) return [];
+  if (!fire(preview, preview.active, angle, power)) return [];
   const points: { x: number; y: number }[] = [];
   for (let i = 0; i < 241 && preview.projectile; i++) {
     const projectile = preview.projectile;
@@ -172,9 +172,9 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
   return points;
 }
 
-export function jump(game: Game, team: number): void {
+export function jump(game: Game, actor: number): void {
   const mole = game.moles[game.active];
-  if (game.phase === 'playing' && mole.team === team && mole.hp > 0 && mole.grounded) {
+  if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded) {
     mole.vy = -180;
     mole.grounded = false;
   }

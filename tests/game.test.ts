@@ -3,14 +3,15 @@ import { describe, it } from 'node:test';
 import { createGame, explode, fire, jump, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
 
 const teams: Team[] = [
-  { name: 'A', color: '#ef6b73', moles: ['A1', 'A2'], ready: true },
-  { name: 'B', color: '#4f9fe8', moles: ['B1', 'B2'], ready: true },
+  { name: 'A', color: '#ef6b73', moles: ['A1', 'A2'] },
+  { name: 'B', color: '#4f9fe8', moles: ['B1', 'B2'] },
 ];
 
 describe('partie', () => {
-  it('refuse les tirs adverses ou non numériques et limite les valeurs', () => {
+  it('refuse les tirs des autres joueurs ou non numériques et limite les valeurs', () => {
     const game = createGame(teams);
     assert.equal(fire(game, 1, -45, 200), false);
+    assert.equal(fire(game, 2, -45, 200), false);
     assert.equal(fire(game, 0, NaN, 200), false);
     assert.equal(fire(game, 0, 1000, 1000), true);
     assert.equal(game.projectile?.vx, 300);
@@ -67,6 +68,8 @@ describe('partie', () => {
     game.seconds = 0.01;
     for (let i = 0; i < 190; i++) tick(game, 0);
     assert.equal(game.active, 1);
+    assert.equal(fire(game, 0, -45, 210), false);
+    assert.equal(fire(game, 1, -45, 210), true);
   });
 
   it('élimine une taupe dans l’eau et annonce le vainqueur', () => {
