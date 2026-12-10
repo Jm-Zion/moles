@@ -4,7 +4,6 @@ export const WATER = 450;
 export const TURN_SECONDS = 30;
 export const MAX_JUMPS = 2;
 export const MOUND_CENTERS = [150, 650];
-export const PLAYER_MOLES = [0, 2, 1, 3] as const;
 const RADIUS = 9;
 const DT = 1 / 30;
 const MOUND_WIDTH = 290;
@@ -22,7 +21,7 @@ function moundHeight(x: number): number {
 export interface Team {
   name: string;
   color: string;
-  moles: [string, string];
+  moles: string[];
 }
 export interface Hole { x: number; y: number; r: number }
 export interface Mole {
@@ -46,14 +45,24 @@ export function solid(x: number, y: number, holes: Hole[]): boolean {
   return !holes.some(h => (x - h.x) ** 2 + (y - h.y) ** 2 < h.r ** 2);
 }
 
-export function createGame(teams: Team[]): Game {
-  const positions = [140, 220, 580, 660];
-  return {
-    moles: positions.map((x, i) => ({
+export function createGame(teams: Team[], count = 4): Game {
+  const n0 = Math.ceil(count / 2);
+  const n1 = Math.floor(count / 2);
+  const teamStart = [80, WIDTH / 2 + 80];
+  const teamWidth = WIDTH / 2 - 160;
+  const moles: Mole[] = [];
+  for (let i = 0; i < count; i++) {
+    const t = i % 2;
+    const k = Math.floor(i / 2);
+    const n = t === 0 ? n0 : n1;
+    const x = teamStart[t] + ((k + 1) / (n + 1)) * teamWidth;
+    moles.push({
       x, y: surface(x) - RADIUS - 1, vx: 0, vy: 0, hp: 100,
-      team: Math.floor(i / 2), name: teams[Math.floor(i / 2)].moles[i % 2], grounded: false,
-    })),
-    holes: [], active: 0, seconds: TURN_SECONDS, phase: 'playing',
+      team: t, name: teams[t].moles[k] ?? `Taupe ${i + 1}`, grounded: false,
+    });
+  }
+  return {
+    moles, holes: [], active: 0, seconds: TURN_SECONDS, phase: 'playing',
     projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0,
   };
 }

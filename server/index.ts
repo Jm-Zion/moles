@@ -1,16 +1,17 @@
 import { Server, Room, type Client } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
-import { createGame, fire, jump, PLAYER_MOLES, tick, type Game, type Team } from '../shared/game';
+import { createGame, fire, jump, tick, type Game, type Team } from '../shared/game';
 
 const COLORS = ['#ef6b73', '#4f9fe8', '#ffc857', '#8bcf8b', '#c996e8', '#ff9b55'];
+const MOLE_NAMES = ['Taupe 1', 'Taupe 2', 'Taupe 3', 'Taupe 4'];
 type Player = { id: string; mole: number; ready: boolean; valid: boolean };
 
 class MolesRoom extends Room {
-  maxClients = 4;
+  maxClients = 8;
   players: Player[] = [];
   teams: Team[] = [
-    { name: 'Équipe 1', color: COLORS[0], moles: ['Taupe 1', 'Taupe 2'] },
-    { name: 'Équipe 2', color: COLORS[1], moles: ['Taupe 3', 'Taupe 4'] },
+    { name: 'Équipe 1', color: COLORS[0], moles: [...MOLE_NAMES] },
+    { name: 'Équipe 2', color: COLORS[1], moles: [...MOLE_NAMES] },
   ];
   game: Game | null = null;
   direction = 0;
@@ -25,7 +26,7 @@ class MolesRoom extends Room {
       player.ready = false;
       player.valid = false;
       const input = data as Record<string, unknown>;
-      const teamIndex = Math.floor(player.mole / 2);
+      const teamIndex = player.mole % 2;
       const team = this.teams[teamIndex];
       const captain = seat < 2;
       if (typeof input.mole !== 'string' || (captain && (typeof input.name !== 'string' || typeof input.color !== 'string'))) {
@@ -41,11 +42,11 @@ class MolesRoom extends Room {
         return;
       }
       if (name !== team.name || color !== team.color) {
-        for (const teammate of this.players) if (Math.floor(teammate.mole / 2) === teamIndex) teammate.ready = false;
+        for (const teammate of this.players) if (teammate.mole % 2 === teamIndex) teammate.ready = false;
       }
       team.name = name;
       team.color = color;
-      team.moles[player.mole % 2] = mole;
+      team.moles[Math.floor(player.mole / 2)] = mole;
       player.valid = true;
       this.sendAll();
     });
@@ -56,8 +57,8 @@ class MolesRoom extends Room {
       this.sendAll();
     });
     this.onMessage('start', client => {
-      if (this.game || this.players[0]?.id !== client.sessionId || this.players.length !== 4 || !this.players.every(p => p.ready)) return;
-      this.game = createGame(this.teams);
+      if (this.game || this.players[0]?.id !== client.sessionId || this.players.length < 2 || !this.players.every(p => p.ready)) return;
+      this.game = createGame(this.teams, this.players.length);
       this.lock();
       this.sendAll();
     });
@@ -87,7 +88,7 @@ class MolesRoom extends Room {
   }
 
   onJoin(client: Client) {
-    this.players.push({ id: client.sessionId, mole: PLAYER_MOLES[this.players.length], ready: false, valid: true });
+    this.players.push({ id: client.sessionId, mole: this.players.length, ready: false, valid: true });
     this.sendAll();
   }
 

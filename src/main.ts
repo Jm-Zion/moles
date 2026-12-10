@@ -12,10 +12,10 @@ app.innerHTML = `
   <div class="shell">
     <header class="topbar"><a class="brand" href="/"><span class="brand-icon">✹</span> MOLES<span class="brand-dot">.</span></a><span class="top-note">PETITES TAUPES, GROS DÉGÂTS</span><span class="edition">BÊTA 01</span></header>
     <section id="home" class="screen home">
-      <div class="hero-copy"><span class="eyebrow"><span class="live-dot"></span> LE JEU EN ÉQUIPE EN LIGNE</span><h1>Creuse ton<br><em>chemin</em> vers<br>la victoire<span class="brand-dot">.</span></h1><p>Quatre joueurs, deux équipes et beaucoup trop d'explosions. Invite tes amis et que la meilleure équipe gagne.</p><div class="hero-buttons"><button id="create" class="primary">Créer une partie <span>↗</span></button></div><div class="join"><label for="room-code">TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div>
+      <div class="hero-copy"><span class="eyebrow"><span class="live-dot"></span> LE JEU EN ÉQUIPE EN LIGNE</span><h1>Creuse ton<br><em>chemin</em> vers<br>la victoire<span class="brand-dot">.</span></h1><p>De 2 à 8 joueurs, deux équipes et beaucoup trop d'explosions. Invite tes amis et que la meilleure équipe gagne.</p><div class="hero-buttons"><button id="create" class="primary">Créer une partie <span>↗</span></button></div><div class="join"><label for="room-code">TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div>
       <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS.</strong></div><div class="art-number">01 / 01</div></div>
     </section>
-    <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">AVANT LA BATAILLE</span><h2>Prépare ton équipe<span class="brand-dot">.</span></h2><p>Partage le code avec les trois autres joueurs, puis prépare ta taupe.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
+    <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">AVANT LA BATAILLE</span><h2>Prépare ton équipe<span class="brand-dot">.</span></h2><p>Partage le code avec les autres joueurs, puis prépare ta taupe.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
     <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA MEILLEURE TAUPE GAGNE</span><h2>À l'attaque<span class="brand-dot">.</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT POUR LES BONS COMBATS.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
@@ -95,29 +95,29 @@ async function connect(create: boolean) {
 function renderSnapshot(data: Snapshot) {
   const me = data.players[data.seat];
   if (!me) return;
-  const team = data.teams[Math.floor(me.mole / 2)];
+  const team = data.teams[me.mole % 2];
   if (!initialized) {
     nameInput.value = team.name;
     colorInput.value = team.color;
-    moleName.value = team.moles[me.mole % 2];
+    moleName.value = team.moles[Math.floor(me.mole / 2)];
     nameInput.disabled = colorInput.disabled = data.seat >= 2;
     $('#team-hint').textContent = data.seat < 2 ? 'Tu es capitaine : tu choisis le nom et la couleur de ton équipe.' : 'Le capitaine choisit le nom et la couleur de ton équipe.';
     initialized = true;
   }
   if (!data.game) {
     if (data.seat >= 2) { nameInput.value = team.name; colorInput.value = team.color; }
-    $('#player-count').textContent = `${data.players.length} / 4`;
+    $('#player-count').textContent = `${data.players.length} / 8`;
     const players = $('#players');
     players.replaceChildren();
     for (const [i, player] of data.players.entries()) {
-      const playerTeam = data.teams[Math.floor(player.mole / 2)];
+      const playerTeam = data.teams[player.mole % 2];
       const row = document.createElement('div');
       row.className = 'player-row';
       const dot = document.createElement('span');
       dot.className = 'team-dot';
       dot.style.background = playerTeam.color;
       const text = document.createElement('strong');
-      text.textContent = `${playerTeam.moles[player.mole % 2]} · ${playerTeam.name}${i === data.seat ? ' (toi)' : ''}`;
+      text.textContent = `${playerTeam.moles[Math.floor(player.mole / 2)]} · ${playerTeam.name}${i === data.seat ? ' (toi)' : ''}`;
       const status = document.createElement('span');
       status.className = player.ready ? 'status ready-status' : 'status';
       status.textContent = player.ready ? 'PRÊT' : 'EN PRÉPARATION';
@@ -125,8 +125,8 @@ function renderSnapshot(data: Snapshot) {
       players.append(row);
     }
     button('#ready').textContent = me.ready ? 'Annuler « prêt »' : 'Je suis prêt →';
-    button('#start').disabled = data.seat !== 0 || data.players.length !== 4 || !data.players.every(p => p.ready);
-    $('#lobby-hint').textContent = data.seat === 0 ? 'Les quatre joueurs doivent être prêts.' : "L'hôte lance la partie.";
+    button('#start').disabled = data.seat !== 0 || data.players.length < 2 || !data.players.every(p => p.ready);
+    $('#lobby-hint').textContent = data.seat === 0 ? 'Au moins deux joueurs doivent être prêts.' : "L'hôte lance la partie.";
     return;
   }
   showScreen(battle);

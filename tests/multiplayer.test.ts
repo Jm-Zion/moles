@@ -46,7 +46,7 @@ it('réserve chaque taupe à un joueur et exige quatre joueurs prêts', { timeou
   const rooms = [await client.create('moles')];
   rooms[0].onMessage('snapshot', () => {});
   rooms[0].onMessage('closed', () => {});
-  for (let i = 1; i < 4; i++) {
+  for (let i = 1; i < 8; i++) {
     const room = await client.joinById(rooms[0].roomId);
     room.onMessage('snapshot', () => {});
     room.onMessage('closed', () => {});
@@ -54,8 +54,8 @@ it('réserve chaque taupe à un joueur et exige quatre joueurs prêts', { timeou
   }
   t.after(async () => { await Promise.allSettled(rooms.map(room => room.leave())); });
   await assert.rejects(client.joinById(rooms[0].roomId));
-  const full = await waitFor(rooms[0], state => state.players.length === 4);
-  assert.deepEqual(full.players.map(player => player.mole), [0, 2, 1, 3]);
+  const full = await waitFor(rooms[0], state => state.players.length === 8);
+  assert.deepEqual(full.players.map(player => player.mole), [0, 1, 2, 3, 4, 5, 6, 7]);
 
   const unchanged = await waitFor(rooms[2], state => state.teams[0].moles[1] === 'Allié', () => {
     rooms[2].send('profile', { mole: 'Allié', name: 'Équipe volée', color: '#ffc857' });
@@ -83,6 +83,6 @@ it('réserve chaque taupe à un joueur et exige quatre joueurs prêts', { timeou
   await waitFor(rooms[0], state => state.game !== null && state.game.phase !== 'playing', () => {
     rooms[0].send('fire', { angle: -45, power: 210 });
   });
-  const next = await waitFor(rooms[1], state => state.game?.phase === 'playing' && state.game.active === 2);
+  const next = await waitFor(rooms[1], state => state.game?.phase === 'playing' && state.game.active === 1);
   assert.equal(next.players[1].mole, next.game?.active);
 });

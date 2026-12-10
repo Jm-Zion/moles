@@ -67,18 +67,18 @@ describe('partie', () => {
     assert.equal(game.moles[game.active].team, 1);
     game.seconds = 0.01;
     for (let i = 0; i < 190; i++) tick(game, 0);
-    assert.equal(game.active, 1);
+    assert.equal(game.active, 2);
     assert.equal(fire(game, 0, -45, 210), false);
-    assert.equal(fire(game, 1, -45, 210), true);
+    assert.equal(fire(game, 2, -45, 210), true);
   });
 
   it('élimine une taupe dans l’eau et annonce le vainqueur', () => {
     const game = createGame(teams);
     game.moles[0].hp = 0;
-    game.moles[1].y = WATER;
+    game.moles[2].y = WATER;
     game.phase = 'settling';
     for (let i = 0; i < 190; i++) tick(game, 0);
-    assert.equal(game.moles[1].hp, 0);
+    assert.equal(game.moles[2].hp, 0);
     assert.equal(game.phase, 'finished');
     assert.equal(game.winner, 1);
   });
@@ -118,5 +118,15 @@ describe('partie', () => {
     assert.equal(solid(cx, moundTop - 2, game.holes), false);
     explode(game, cx, moundTop + 10);
     assert.equal(solid(cx, moundTop + 5, game.holes), false);
+  });
+
+  it('crée 2 à 8 taupes réparties sur deux équipes', () => {
+    for (const count of [2, 3, 5, 8]) {
+      const game = createGame(teams, count);
+      assert.equal(game.moles.length, count);
+      assert.equal(game.moles.filter(m => m.team === 0).length, Math.ceil(count / 2));
+      assert.equal(game.moles.filter(m => m.team === 1).length, Math.floor(count / 2));
+      for (const mole of game.moles) assert.ok(mole.hp === 100 && mole.name.length > 0);
+    }
   });
 });
