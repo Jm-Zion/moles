@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Taupes – personnages jouables</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#666}a:hover{color:#333}
+@keyframes pas{0%{opacity:1}50%{opacity:0}100%{opacity:1}}
+@keyframes avance{0%{transform:translateX(-170px)}100%{transform:translateX(440px)}}
+.frame-a{animation:pas .36s steps(1) infinite}
+.frame-b{animation:pas .36s steps(1) infinite;animation-delay:-.18s}
+.marcheur{animation:avance 5s linear infinite}
+</style>
+</helmet>
+<div style="width: 1532px; min-height: 840px; box-sizing: border-box; padding: 56px; background: #f4efe6; color: #2e221d; font-family: 'Fredoka', system-ui, sans-serif; display: flex; flex-direction: column; gap: 32px">
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+<defs>
+<g id="patte">
+<ellipse cx="0" cy="0" rx="14" ry="10" fill="#f2a3ad" stroke="#2e221d" stroke-width="3"></ellipse>
+<g stroke="#fbf3e8" stroke-width="3.5" stroke-linecap="round">
+<line x1="9" y1="-6" x2="18" y2="-9"></line>
+<line x1="12" y1="0" x2="22" y2="0"></line>
+<line x1="9" y1="6" x2="18" y2="9"></line>
+</g>
+</g>
+<g id="pied">
+<ellipse cx="0" cy="0" rx="15" ry="7" fill="#f2a3ad" stroke="#2e221d" stroke-width="3"></ellipse>
+</g>
+<g id="corps">
+<ellipse cx="31" cy="120" rx="9" ry="5" fill="#f2a3ad" stroke="#2e221d" stroke-width="3"></ellipse>
+<ellipse cx="120" cy="93" rx="22" ry="13" fill="#5d4a41" stroke="#2e221d" stroke-width="3"></ellipse>
+<ellipse cx="75" cy="100" rx="42" ry="44" fill="#5d4a41" stroke="#2e221d" stroke-width="3"></ellipse>
+<ellipse cx="111" cy="93" rx="12" ry="10" fill="#5d4a41"></ellipse>
+<ellipse cx="86" cy="112" rx="24" ry="26" fill="#8d776a"></ellipse>
+<path d="M50,74 C58,64 70,60 82,60" stroke="#7a675d" stroke-width="5" stroke-linecap="round" fill="none"></path>
+<path d="M68,60 q4,-11 10,-2 q3,-9 9,0" stroke="#2e221d" stroke-width="3" fill="#5d4a41" stroke-linejoin="round"></path>
+<ellipse cx="142" cy="91" rx="9" ry="8" fill="#f08c9c" stroke="#2e221d" stroke-width="3"></ellipse>
+<circle cx="144" cy="88" r="2" fill="#ffffff"></circle>
+<circle cx="111" cy="100" r="5" fill="#f08c9c" opacity="0.55"></circle>
+<g stroke="#2e221d" stroke-width="1.5" stroke-linecap="round">
+<line x1="132" y1="98" x2="152" y2="103"></line>
+<line x1="131" y1="101" x2="148" y2="110"></line>
+</g>
+<path d="M42,75 Q78,50 114,70" stroke="#2e221d" stroke-width="15" stroke-linecap="round" fill="none"></path>
+<path d="M42,75 Q78,50 114,70" stroke="currentColor" stroke-width="10" stroke-linecap="round" fill="none"></path>
+<path d="M42,75 q-18,-6 -26,4 M42,75 q-16,6 -22,18" stroke="#2e221d" stroke-width="10" stroke-linecap="round" fill="none"></path>
+<path d="M42,75 q-18,-6 -26,4 M42,75 q-16,6 -22,18" stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"></path>
+</g>
+<g id="oeil">
+<circle cx="106" cy="80" r="5" fill="#1b1411"></circle>
+<circle cx="107.6" cy="78.4" r="1.7" fill="#ffffff"></circle>
+</g>
+<path id="bouche" d="M118,104 q6,5 12,0" stroke="#2e221d" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+
+<g id="pose-repos">
+<use href="#pied" transform="translate(60,146)"></use>
+<use href="#pied" transform="translate(94,146)"></use>
+<use href="#corps"></use>
+<use href="#oeil"></use>
+<use href="#bouche"></use>
+<use href="#patte" transform="translate(112,126) rotate(-10)"></use>
+</g>
+<g id="pose-marche-a">
+<use href="#pied" transform="translate(50,146)"></use>
+<use href="#pied" transform="translate(106,141) rotate(-15)"></use>
+<g transform="translate(0,-3)">
+<use href="#corps"></use>
+<use href="#oeil"></use>
+<use href="#bouche"></use>
+<use href="#patte" transform="translate(116,120) rotate(-25)"></use>
+</g>
+</g>
+<g id="pose-marche-b">
+<use href="#pied" transform="translate(70,146)"></use>
+<use href="#pied" transform="translate(86,144) rotate(8)"></use>
+<use href="#corps"></use>
+<use href="#oeil"></use>
+<use href="#bouche"></use>
+<use href="#patte" transform="translate(110,130) rotate(12)"></use>
+</g>
+<g id="pose-saut">
+<ellipse cx="78" cy="154" rx="34" ry="5" fill="#2e221d" opacity="0.15"></ellipse>
+<g transform="translate(0,-28)">
+<use href="#pied" transform="translate(62,140) rotate(20)"></use>
+<use href="#pied" transform="translate(94,142) rotate(-20)"></use>
+<use href="#corps"></use>
+<use href="#oeil"></use>
+<ellipse cx="124" cy="106" rx="5" ry="4" fill="#2e221d"></ellipse>
+<use href="#patte" transform="translate(112,68) rotate(-70)"></use>
+<use href="#patte" transform="translate(56,64) rotate(-110)"></use>
+</g>
+</g>
+<g id="pose-creuse">
+<ellipse cx="140" cy="152" rx="26" ry="8" fill="#8a5631"></ellipse>
+<ellipse cx="150" cy="146" rx="14" ry="8" fill="#9b6539"></ellipse>
+<g fill="#8a5631">
+<circle cx="150" cy="112" r="5"></circle>
+<circle cx="160" cy="126" r="4"></circle>
+<circle cx="140" cy="100" r="3.5"></circle>
+<circle cx="164" cy="104" r="3"></circle>
+</g>
+<use href="#pied" transform="translate(52,146)"></use>
+<use href="#pied" transform="translate(80,146)"></use>
+<g transform="rotate(16,75,145)">
+<use href="#corps"></use>
+<use href="#oeil"></use>
+<use href="#bouche"></use>
+</g>
+<use href="#patte" transform="translate(128,140) rotate(55)"></use>
+<use href="#patte" transform="translate(114,146) rotate(75)"></use>
+</g>
+<g id="pose-visee">
+<use href="#pied" transform="translate(58,146)"></use>
+<use href="#pied" transform="translate(94,146)"></use>
+<use href="#corps"></use>
+<path d="M100,81 q6,-4 12,0" stroke="#1b1411" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+<path d="M120,105 l10,0" stroke="#2e221d" stroke-width="2.5" stroke-linecap="round"></path>
+<path d="M108,124 L140,130" stroke="#2e221d" stroke-width="17" stroke-linecap="round"></path>
+<path d="M108,124 L140,130" stroke="#5d4a41" stroke-width="11" stroke-linecap="round"></path>
+<g stroke="#8a5a32" stroke-width="6" stroke-linecap="round" fill="none">
+<path d="M152,142 L152,118 L144,104 M152,118 L160,104"></path>
+</g>
+<path d="M144,104 L118,116 L160,104" stroke="#c9b9a0" stroke-width="2" fill="none"></path>
+<circle cx="117" cy="116" r="5" fill="#9b9183" stroke="#2e221d" stroke-width="2"></circle>
+<use href="#patte" transform="translate(150,132) rotate(-90)"></use>
+<use href="#patte" transform="translate(112,118) rotate(170)"></use>
+</g>
+<g id="pose-ko">
+<use href="#pied" transform="translate(60,146)"></use>
+<use href="#pied" transform="translate(94,146)"></use>
+<use href="#corps"></use>
+<g stroke="#1b1411" stroke-width="3" stroke-linecap="round">
+<line x1="101" y1="75" x2="111" y2="85"></line>
+<line x1="111" y1="75" x2="101" y2="85"></line>
+</g>
+<path d="M117,105 q3,-3 6,0 q3,3 6,0 q3,-3 6,0" stroke="#2e221d" stroke-width="2.5" stroke-linecap="round" fill="none"></path>
+<use href="#patte" transform="translate(108,130) rotate(30)"></use>
+<g fill="#ffd34d" stroke="#2e221d" stroke-width="2" stroke-linejoin="round">
+<polygon points="60,30 63,38 72,38 65,43 68,51 60,46 52,51 55,43 48,38 57,38"></polygon>
+<polygon points="92,18 94.5,24 101,24 96,28 98,34 92,30 86,34 88,28 83,24 89.5,24"></polygon>
+<polygon points="120,32 122.5,38 129,38 124,42 126,48 120,44 114,48 116,42 111,38 117.5,38"></polygon>
+</g>
+</g>
+<g id="pose-victoire">
+<use href="#patte" transform="translate(112,52) rotate(-80)"></use>
+<use href="#patte" transform="translate(48,56) rotate(-105)"></use>
+<use href="#pied" transform="translate(60,146)"></use>
+<use href="#pied" transform="translate(94,146)"></use>
+<use href="#corps"></use>
+<path d="M100,83 q6,-7 12,0" stroke="#1b1411" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+<path d="M116,102 q9,12 18,0 Z" fill="#2e221d" stroke="#2e221d" stroke-width="2" stroke-linejoin="round"></path>
+</g>
+</defs>
+</svg>
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px">
+<h1 style="margin: 0; font-size: 56px; font-weight: 600; line-height: 1.05">Les taupes</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; color: #5e4c41">Personnages jouables, vue de profil tournée vers la droite (à retourner pour l’équipe d’en face). Huit poses par équipe : repos, deux images de marche, saut, creuser, viser au lance-pierre, K.O. et victoire.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 15px; font-weight: 500; color: #5e4c41">Aperçu de la marche</span>
+<div style="width: 440px; height: 150px; border-radius: 16px; background: #dcebc9; border: 1px solid #c8dab2; overflow: hidden; position: relative">
+<div style="position: absolute; left: 0; right: 0; bottom: 0; height: 18px; background: #7a4a2b"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 18px; height: 6px; background: #5c9a3a"></div>
+<div class="marcheur" style="position: absolute; left: 0; bottom: 14px; width: 128px; height: 121px; color: #e0483e">
+<svg class="frame-a" width="128" height="121" viewBox="-10 0 180 170" style="position: absolute; inset: 0" aria-hidden="true"><use href="#pose-marche-a"></use></svg>
+<svg class="frame-b" width="128" height="121" viewBox="-10 0 180 170" style="position: absolute; inset: 0" aria-hidden="true"><use href="#pose-marche-b"></use></svg>
+</div>
+</div>
+</div>
+</div>
+
+<sc-for list="{{teams}}" as="team" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 18px; height: 18px; border-radius: 50%; border: 3px solid #2e221d; background: {{team.color}}"></span>
+<h2 style="margin: 0; font-size: 26px; font-weight: 600">{{team.name}}</h2>
+</div>
+<div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{team.poses}}" as="pose" hint-placeholder-count="8">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 12px; background: #fbf8f2; border: 1px solid #e3d8c6; border-radius: 16px">
+<svg width="140" height="132" viewBox="-10 0 180 170" role="img" aria-label="{{pose.label}}" style="color: {{team.color}}"><use href="{{pose.href}}"></use></svg>
+<span style="font-size: 16px; font-weight: 500; color: #4a3b32">{{pose.label}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"rouge":{"editor":"color","default":"#e0483e","options":["#e0483e","#f08a24","#d64f9a"],"section":"Équipes"},"bleu":{"editor":"color","default":"#3d7be0","options":["#3d7be0","#2fa36b","#7a5ad8"],"section":"Équipes"},"$preview":{"width":1532,"height":840}}'>
+class Component extends DCLogic {
+renderVals() {
+const poses = [
+['pose-repos', 'Repos'],
+['pose-marche-a', 'Marche 1'],
+['pose-marche-b', 'Marche 2'],
+['pose-saut', 'Saut'],
+['pose-creuse', 'Creuse'],
+['pose-visee', 'Vise'],
+['pose-ko', 'K.O.'],
+['pose-victoire', 'Victoire']
+].map(([id, label]) => ({ href: '#' + id, label }));
+return {
+teams: [
+{ name: 'Équipe rouge', color: this.props.rouge ?? '#e0483e', poses },
+{ name: 'Équipe bleue', color: this.props.bleu ?? '#3d7be0', poses }
+]
+};
+}
+}
+</script>
+</body>
+</html>

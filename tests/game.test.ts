@@ -1,0 +1,92 @@
+import { strict as assert } from 'node:assert';
+import { describe, it } from 'node:test';
+import { createGame, explode, fire, jump, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
+
+const teams: Team[] = [
+  { name: 'A', color: '#ef6b73', moles: ['A1', 'A2'], ready: true },
+  { name: 'B', color: '#4f9fe8', moles: ['B1', 'B2'], ready: true },
+];
+
+describe('partie', () => {
+  it('refuse les tirs adverses ou non numériques et limite les valeurs', () => {
+    const game = createGame(teams);
+    assert.equal(fire(game, 1, -45, 200), false);
+    assert.equal(fire(game, 0, NaN, 200), false);
+    assert.equal(fire(game, 0, 1000, 1000), true);
+    assert.equal(game.projectile?.vx, 300);
+    assert.equal(fire(game, 0, -45, 200), false);
+  });
+
+  it('détruit le terrain et blesse les taupes proches', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    const y = surface(mole.x) + 8;
+    assert.equal(solid(mole.x, y, game.holes), true);
+    explode(game, mole.x, y);
+    assert.equal(solid(mole.x, y, game.holes), false);
+    assert.ok(mole.hp < 100);
+    assert.equal(game.phase, 'settling');
+  });
+
+  it('simule un tir jusqu’à son impact et passe au joueur suivant', () => {
+    const game = createGame(teams);
+    assert.equal(fire(game, 0, -45, 210), true);
+    for (let i = 0; i < 300 && game.phase !== 'playing'; i++) tick(game, 0);
+    assert.equal(game.holes.length, 1);
+    assert.equal(game.phase, 'playing');
+    assert.equal(game.moles[game.active].team, 1);
+  });
+
+  it('prévoit le point d’impact sans modifier la partie', () => {
+    const game = createGame(teams);
+    const initial = structuredClone(game);
+    const points = trajectory(game, -45, 210);
+    assert.ok(points.length > 1);
+    assert.deepEqual(game, initial);
+    assert.equal(fire(game, 0, -45, 210), true);
+    while (game.projectile) tick(game, 0);
+    assert.deepEqual(points.at(-1), { x: game.holes[0].x, y: game.holes[0].y });
+  });
+
+  it('adapte la trajectoire à la visée et aux obstacles', () => {
+    const game = createGame(teams);
+    const standard = trajectory(game, -45, 210);
+    assert.notDeepEqual(trajectory(game, -60, 210), standard);
+    assert.notDeepEqual(trajectory(game, -45, 150), standard);
+    const impact = standard.at(-1)!;
+    game.holes.push({ ...impact, r: 48 });
+    assert.notDeepEqual(trajectory(game, -45, 210).at(-1), impact);
+  });
+
+  it('change de tour après expiration et alterne les taupes', () => {
+    const game = createGame(teams);
+    game.seconds = 0.01;
+    for (let i = 0; i < 190; i++) tick(game, 0);
+    assert.equal(game.phase, 'playing');
+    assert.equal(game.moles[game.active].team, 1);
+    game.seconds = 0.01;
+    for (let i = 0; i < 190; i++) tick(game, 0);
+    assert.equal(game.active, 1);
+  });
+
+  it('élimine une taupe dans l’eau et annonce le vainqueur', () => {
+    const game = createGame(teams);
+    game.moles[0].hp = 0;
+    game.moles[1].y = WATER;
+    game.phase = 'settling';
+    for (let i = 0; i < 190; i++) tick(game, 0);
+    assert.equal(game.moles[1].hp, 0);
+    assert.equal(game.phase, 'finished');
+    assert.equal(game.winner, 1);
+  });
+
+  it('autorise seulement le personnage actif à sauter', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    assert.equal(game.moles[0].grounded, true);
+    jump(game, 1);
+    assert.equal(game.moles[0].vy, 0);
+    jump(game, 0);
+    assert.ok(game.moles[0].vy < 0);
+  });
+});

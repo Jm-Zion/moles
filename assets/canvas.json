@@ -1,0 +1,47 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "title": "Décor – Deux mottes dans la campagne"
+    },
+    {
+      "file": "Fond.dc.html",
+      "x": 0,
+      "y": 1200,
+      "w": 1920,
+      "h": 1080,
+      "title": "Asset – Fond avec le sol"
+    },
+    {
+      "file": "Motte.dc.html",
+      "x": 2000,
+      "y": 1200,
+      "w": 1040,
+      "h": 528,
+      "title": "Asset – Motte de terre (fond transparent)"
+    },
+    {
+      "file": "Taupes.dc.html",
+      "x": 0,
+      "y": 2400,
+      "w": 1532,
+      "h": 840,
+      "title": "Asset – Taupes (personnages)"
+    },
+    {
+      "file": "Armes.dc.html",
+      "x": 1612,
+      "y": 2400,
+      "w": 1532,
+      "h": 1180,
+      "title": "Asset – Arsenal anti-taupes"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
