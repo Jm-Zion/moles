@@ -207,7 +207,7 @@ describe('partie', () => {
     for (const p of game.pickups) {
       assert.ok(p.x >= 60 && p.x <= 740);
       assert.ok(Math.abs(p.y - (surface(p.x) - 16)) < 0.01);
-      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet'].includes(p.type));
+      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket'].includes(p.type));
     }
   });
 
@@ -312,5 +312,28 @@ describe('partie', () => {
     game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'magnet' }];
     tick(game, 0);
     assert.ok(foe.vx < 0, 'l’ennemi est aspiré vers le collectionneur');
+  });
+
+  it('la fusée catapulte la taupe de l’autre côté de la map', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    const mole = game.moles[0];
+    assert.ok(mole.x < 400);
+    game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'rocket' }];
+    tick(game, 0);
+    assert.equal(mole.vx, 430);
+    assert.equal(mole.vy, -330);
+    assert.equal(mole.rocket, true);
+    tick(game, -1);
+    assert.ok(mole.vx > 300, 'le contrôle du joueur n’écrase pas le vol');
+  });
+
+  it('la fusée part vers la gauche depuis le côté droit', () => {
+    const game = createGame(teams);
+    const mole = game.moles[1];
+    game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'rocket' }];
+    tick(game, 0);
+    assert.equal(mole.vx, -430);
+    assert.equal(mole.vy, -330);
   });
 });

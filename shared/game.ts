@@ -30,15 +30,15 @@ export interface Team {
   moles: string[];
 }
 export interface Hole { x: number; y: number; r: number }
-export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet';
-export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet'];
+export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet' | 'rocket';
+export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket'];
 export interface Pickup { id: number; x: number; y: number; type: PickupType }
 export interface Mole {
   x: number; y: number; vx: number; vy: number;
   hp: number; team: number; name: string; grounded: boolean;
   shield: boolean; mega: boolean; boost: boolean; dropped: boolean;
   pierce: boolean; bouncy: boolean; rooted: boolean; noJump: boolean; rusty: boolean;
-  beehive: boolean; banana: boolean; confetti: boolean; variant: number;
+  beehive: boolean; banana: boolean; confetti: boolean; variant: number; rocket: boolean;
 }
 export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number; beehive?: boolean; banana?: boolean; confetti?: boolean; team?: number }
 export interface Game {
@@ -94,7 +94,7 @@ export function createGame(teams: Team[], count = 4, variants?: number[]): Game 
       team: t, name: teams[t].moles[k] ?? `Taupe ${i + 1}`, grounded: false,
       shield: false, mega: false, boost: false, dropped: false,
       pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
-      beehive: false, banana: false, confetti: false, variant: variants?.[i] ?? Math.floor(Math.random() * 1000000),
+      beehive: false, banana: false, confetti: false, variant: variants?.[i] ?? Math.floor(Math.random() * 1000000), rocket: false,
     });
   }
   const game: Game = {
@@ -227,6 +227,12 @@ function collectPickups(game: Game): void {
     else if (p.type === 'beehive') mole.beehive = true;
     else if (p.type === 'banana') mole.banana = true;
     else if (p.type === 'confetti') mole.confetti = true;
+    else if (p.type === 'rocket') {
+      const dir = mole.x < WIDTH / 2 ? 1 : -1;
+      mole.vx = dir * 430;
+      mole.vy = -330;
+      mole.rocket = true;
+    }
     else if (p.type === 'magnet') {
       const foes = game.moles.filter(m => m.hp > 0 && m.team !== mole.team);
       foes.sort((a, b) => Math.hypot(a.x - mole.x, a.y - mole.y) - Math.hypot(b.x - mole.x, b.y - mole.y));
@@ -259,10 +265,11 @@ export function tick(game: Game, direction: number): void {
   if (game.phase === 'finished') return;
   const active = game.moles[game.active];
   const prevX = active.x;
-  if (game.phase === 'playing' && active.hp > 0) {
+  if (game.phase === 'playing' && active.hp > 0 && !active.rocket) {
     active.vx = game.moveLeft > 0 ? Math.max(-1, Math.min(1, direction)) * 85 : 0;
   }
   for (const mole of game.moles) moveMole(mole, game);
+  for (const mole of game.moles) if (mole.rocket && mole.grounded) mole.rocket = false;
   if (game.phase === 'playing') game.moveLeft = Math.max(0, game.moveLeft - Math.abs(active.x - prevX));
   collectPickups(game);
   dropDeadPickups(game);
