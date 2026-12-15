@@ -179,7 +179,7 @@ function createRenderer() {
         for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 600, height: 304 });
         if (moleDefs) {
           snapshot?.teams.forEach((team, teamIndex) => {
-            for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko']) {
+            for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko', 'visee']) {
               const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${team.color}">${moleDefs}<use href="#pose-${pose}"/></svg>`;
               scene.load.svg(`mole-${teamIndex}-${pose}`, svgUrl(svg), { width: 360, height: 340 });
             }
@@ -190,8 +190,13 @@ function createRenderer() {
           heal: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#fffdf2" stroke="#2e221d" stroke-width="6"/><path d="M60 32 v56 M32 60 h56" stroke="#e0483e" stroke-width="15" stroke-linecap="round"/></svg>`,
           mega: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="58" cy="74" r="34" fill="#8a5631" stroke="#2e221d" stroke-width="5"/><g fill="#a56d3e"><circle cx="45" cy="62" r="8"></circle><circle cx="72" cy="86" r="7"></circle><circle cx="43" cy="88" r="5"></circle></g><path d="M78 50 q8 -18 22 -21" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><polygon points="104,14 107,22 115,22 109,27 111,35 104,30 97,35 99,27 93,22 101,22" fill="#ffd34d" stroke="#2e221d" stroke-width="2" stroke-linejoin="round"/></svg>`,
           boost: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><path d="M60 104 V48" stroke="#2e221d" stroke-width="12" stroke-linecap="round"/><path d="M60 104 V48" stroke="#3d7be0" stroke-width="7" stroke-linecap="round"/><path d="M34 66 L60 30 L86 66" fill="none" stroke="#2e221d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 66 L60 30 L86 66" fill="none" stroke="#7fa6d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 104 h60" stroke="#2e221d" stroke-width="9" stroke-linecap="round"/></svg>`,
+          pierce: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><polygon points="60,12 84,52 60,108 36,52" fill="#9aa4ae" stroke="#2e221d" stroke-width="5" stroke-linejoin="round"/><polygon points="60,12 84,52 60,60 36,52" fill="#c3cbd2"/><path d="M60 60 L60 108" stroke="#2e221d" stroke-width="4"/><g stroke="#7fd4ff" stroke-width="5" stroke-linecap="round"><path d="M18 40 h20 M14 62 h22 M20 84 h18"/></g></svg>`,
+          bouncy: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="52" r="34" fill="#ff8a2b" stroke="#2e221d" stroke-width="5"/><path d="M30 44 C50 34 70 34 90 44 M28 64 C50 54 70 54 92 64" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><path d="M22 98 C45 86 75 86 98 98" fill="none" stroke="#2e221d" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="40" r="5" fill="#fff3d6"/></svg>`,
+          root: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><path d="M60 14 V52 M60 52 C45 66 30 70 18 84 M60 52 C75 66 90 70 102 84 M60 52 C58 72 52 88 40 102 M60 52 C64 74 72 88 84 100 M60 30 C48 38 38 38 26 32 M60 30 C72 38 82 38 94 32" fill="none" stroke="#8a5631" stroke-width="7" stroke-linecap="round"/><path d="M60 14 C52 24 68 24 60 14" fill="#6aa84f" stroke="#2e221d" stroke-width="3"/></svg>`,
+          shackle: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="36" cy="72" r="20" fill="none" stroke="#2e221d" stroke-width="12"/><circle cx="36" cy="72" r="20" fill="none" stroke="#9aa4ae" stroke-width="7"/><circle cx="84" cy="72" r="20" fill="none" stroke="#2e221d" stroke-width="12"/><circle cx="84" cy="72" r="20" fill="none" stroke="#9aa4ae" stroke-width="7"/><path d="M52 66 L68 78 M54 80 L70 64" stroke="#2e221d" stroke-width="8" stroke-linecap="round"/><path d="M60 26 v18 M48 36 h24" stroke="#e0483e" stroke-width="7" stroke-linecap="round"/></svg>`,
+          rusty: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect x="18" y="44" width="74" height="30" rx="9" fill="#c97a45" stroke="#2e221d" stroke-width="5" transform="rotate(-18 55 59)"/><circle cx="92" cy="38" r="15" fill="#37505c" stroke="#2e221d" stroke-width="4"/><g fill="#8a4a26"><circle cx="40" cy="56" r="4"/><circle cx="62" cy="64" r="5"/><circle cx="30" cy="68" r="3"/></g><path d="M34 84 l30 0" stroke="#2e221d" stroke-width="7" stroke-linecap="round"/></svg>`,
         };
-        for (const [type, svg] of Object.entries(pickupSprites)) scene.load.svg(`pickup-${type}`, svgUrl(svg), { width: 120, height: 120 });
+        for (const [type, svg] of Object.entries(pickupSprites)) scene.load.svg(`pickup-${type}`, svgUrl(svg), { width: 240, height: 240 });
       },
       create() {
         const scene = this as Phaser.Scene;
@@ -207,7 +212,8 @@ function createRenderer() {
         const graphics = scene.add.graphics();
         const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(36, 34).setOrigin(0.5, 0.76));
         const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 4, y: 2 }, resolution: 2 }).setOrigin(0.5));
-        const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(30, 30).setDepth(5));
+        const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(34, 34).setDepth(5));
+        const projectileImg = scene.add.image(0, 0, 'pickup-mega').setDisplaySize(18, 18).setDepth(6).setVisible(false);
         scene.events.on('update', () => {
           const data = snapshot;
           if (!data?.game) return;
@@ -269,7 +275,8 @@ function createRenderer() {
             labels[i].setVisible(m.hp > 0);
             const color = Phaser.Display.Color.HexStringToColor(data.teams[m.team].color).color;
             const dead = m.hp <= 0;
-            const pose = dead ? 'ko' : !m.grounded ? 'saut' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
+            const aiming = i === game.active && game.phase === 'playing';
+            const pose = dead ? 'ko' : !m.grounded ? 'saut' : aiming ? 'visee' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
             const textureKey = `mole-${m.team}-${pose}`;
             if (scene.textures.exists(textureKey)) {
               moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(36, 34).setPosition(m.x, m.y).setFlipX(m.team === 1);
@@ -281,6 +288,11 @@ function createRenderer() {
             if (m.shield) { graphics.lineStyle(2, 0x4f9fe8, 1); graphics.strokeCircle(m.x, m.y, 16); }
             if (m.mega) { graphics.fillStyle(0xff8a2b, 1); graphics.fillCircle(m.x + 13, m.y - 14, 4); }
             if (m.boost) { graphics.fillStyle(0x3d7be0, 1); graphics.fillTriangle(m.x - 15, m.y - 18, m.x - 8, m.y - 18, m.x - 11, m.y - 24); }
+            if (m.pierce) { graphics.fillStyle(0x7fd4ff, 1); graphics.fillCircle(m.x + 13, m.y + 2, 3); }
+            if (m.bouncy) { graphics.fillStyle(0xffb84d, 1); graphics.fillCircle(m.x - 13, m.y + 2, 3); }
+            if (m.rusty) { graphics.fillStyle(0xc97a45, 1); graphics.fillCircle(m.x, m.y - 19, 3); }
+            if (m.noJump) { graphics.fillStyle(0x555555, 1); graphics.fillCircle(m.x - 13, m.y - 14, 3); }
+            if (m.rooted) { graphics.fillStyle(0x8a5631, 1); graphics.fillCircle(m.x + 13, m.y - 6, 3); }
             if (i === game.active) { graphics.lineStyle(2, color, 1); graphics.strokeCircle(m.x, m.y, 13); }
             labels[i].setText(`${m.name} · ${m.hp}`).setPosition(m.x, m.y - 29);
             if (i === game.active && game.phase === 'playing' && i === data.players[data.seat]?.mole) {
@@ -292,11 +304,20 @@ function createRenderer() {
             const img = pickups[i];
             const key = `pickup-${p.type}`;
             if (!img || !scene.textures.exists(key)) return;
-            img.setVisible(true).setTexture(key).setDisplaySize(30, 30)
+            img.setVisible(true).setTexture(key).setDisplaySize(34, 34)
               .setPosition(p.x, p.y + Math.sin(scene.time.now / 300 + p.id * 1.7) * 3);
           });
           for (let i = game.pickups.length; i < pickups.length; i++) pickups[i].setVisible(false);
-          if (game.projectile) { graphics.fillStyle(0x253b34, 1); graphics.fillCircle(game.projectile.x, game.projectile.y, 4); }
+          if (game.projectile) {
+            const pr = game.projectile;
+            const pkey = pr.pierce ? 'pickup-pierce' : pr.bounces !== undefined && pr.bounces > 0 ? 'pickup-bouncy' : 'pickup-mega';
+            if (scene.textures.exists(pkey)) {
+              const size = pr.mega ? 26 : 18;
+              projectileImg.setVisible(true).setTexture(pkey).setDisplaySize(size, size)
+                .setTint(pr.pierce ? 0x7fd4ff : pr.bounces ? 0xffb84d : 0xffffff)
+                .setPosition(pr.x, pr.y).setRotation(pr.age * 9);
+            }
+          } else projectileImg.setVisible(false);
         });
       },
     },

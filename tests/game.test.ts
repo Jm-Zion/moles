@@ -205,7 +205,74 @@ describe('partie', () => {
     for (const p of game.pickups) {
       assert.ok(p.x >= 60 && p.x <= 740);
       assert.ok(Math.abs(p.y - (surface(p.x) - 16)) < 0.01);
-      assert.ok(['shield', 'heal', 'mega', 'boost'].includes(p.type));
+      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty'].includes(p.type));
     }
+  });
+
+  it('ramasse les nouveaux bonus et malus au contact', () => {
+    const cases: [string, string][] = [
+      ['pierce', 'pierce'], ['bouncy', 'bouncy'], ['rusty', 'rusty'], ['shackle', 'noJump'],
+    ];
+    for (const [type, flag] of cases) {
+      const game = createGame(teams);
+      const mole = game.moles[0];
+      game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: type as never }];
+      tick(game, 0);
+      assert.equal((mole as unknown as Record<string, boolean>)[flag], true, `${type} -> ${flag}`);
+    }
+  });
+
+  it('le perce-terre traverse le sol avant d’exploser', () => {
+    const game = createGame(teams);
+    game.moles[0].pierce = true;
+    assert.equal(fire(game, 0, -45, 210), true);
+    assert.equal(game.projectile?.pierce, true);
+    let entered = false;
+    for (let i = 0; i < 400 && game.phase !== 'playing'; i++) {
+      tick(game, 0);
+      if (game.projectile && solid(game.projectile.x, game.projectile.y, game.holes)) entered = true;
+    }
+    assert.ok(entered, 'le projectile est passé dans le sol sans exploser');
+  });
+
+  it('la motte rebondissante rebondit sur le sol', () => {
+    const game = createGame(teams);
+    game.moles[0].bouncy = true;
+    assert.equal(fire(game, 0, -70, 170), true);
+    assert.equal(game.projectile?.bounces, 2);
+    let bounced = false;
+    for (let i = 0; i < 400 && game.phase !== 'playing'; i++) {
+      tick(game, 0);
+      if (game.projectile && (game.projectile.bounces ?? 2) < 2) bounced = true;
+    }
+    assert.ok(bounced);
+  });
+
+  it('les racines bloquent le déplacement au tour suivant', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    game.moles[1].rooted = true;
+    game.seconds = 0.01;
+    for (let i = 0; i < 190; i++) tick(game, 0);
+    assert.equal(game.moles[game.active].team, 1);
+    assert.equal(game.moveLeft, 0);
+    assert.equal(game.moles[game.active].rooted, false);
+  });
+
+  it('l’attache-pattes interdit le saut pendant le tour', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    game.moles[0].noJump = true;
+    jump(game, 0);
+    assert.equal(game.moles[0].vy, 0);
+  });
+
+  it('le bazooka rouillé inverse la visée et perd en puissance', () => {
+    const game = createGame(teams);
+    game.moles[0].rusty = true;
+    assert.equal(fire(game, 0, -45, 200), true);
+    assert.ok((game.projectile?.vx ?? 0) < 0, 'tir inversé vers la gauche');
+    assert.ok(Math.abs(game.projectile?.vx ?? 99) < 100, 'puissance réduite');
+    assert.equal(game.moles[0].rusty, false);
   });
 });

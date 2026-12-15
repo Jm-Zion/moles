@@ -30,15 +30,16 @@ export interface Team {
   moles: string[];
 }
 export interface Hole { x: number; y: number; r: number }
-export type PickupType = 'shield' | 'heal' | 'mega' | 'boost';
-export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost'];
+export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty';
+export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty'];
 export interface Pickup { id: number; x: number; y: number; type: PickupType }
 export interface Mole {
   x: number; y: number; vx: number; vy: number;
   hp: number; team: number; name: string; grounded: boolean;
   shield: boolean; mega: boolean; boost: boolean; dropped: boolean;
+  pierce: boolean; bouncy: boolean; rooted: boolean; noJump: boolean; rusty: boolean;
 }
-export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean }
+export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number }
 export interface Game {
   moles: Mole[]; holes: Hole[]; active: number; seconds: number;
   phase: 'playing' | 'projectile' | 'settling' | 'finished';
@@ -64,6 +65,18 @@ function randomPickupX(): number {
   return 60 + Math.random() * (WIDTH - 120);
 }
 
+function spawnRandomPickup(game: Game): void {
+  for (let t = 0; t < 6; t++) {
+    const px = randomPickupX();
+    if (!game.moles.some(m => m.hp > 0 && Math.abs(m.x - px) < 26)) {
+      spawnPickup(game, px, surface(px) - 16);
+      return;
+    }
+  }
+  const px = randomPickupX();
+  spawnPickup(game, px, surface(px) - 16);
+}
+
 export function createGame(teams: Team[], count = 4): Game {
   const n0 = Math.ceil(count / 2);
   const n1 = Math.floor(count / 2);
@@ -79,6 +92,7 @@ export function createGame(teams: Team[], count = 4): Game {
       x, y: surface(x) - RADIUS - 1, vx: 0, vy: 0, hp: 100,
       team: t, name: teams[t].moles[k] ?? `Taupe ${i + 1}`, grounded: false,
       shield: false, mega: false, boost: false, dropped: false,
+      pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
     });
   }
   const game: Game = {
@@ -86,10 +100,7 @@ export function createGame(teams: Team[], count = 4): Game {
     projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0, moveLeft: MOVE_BUDGET,
     pickups: [], nextPickupId: 0,
   };
-  for (let i = 0; i < 3; i++) {
-    const px = randomPickupX();
-    spawnPickup(game, px, surface(px) - 16);
-  }
+  for (let i = 0; i < 3; i++) spawnRandomPickup(game);
   return game;
 }
 
@@ -149,12 +160,21 @@ export function fire(game: Game, actor: number, angle: number, power: number): b
   if (game.phase !== 'playing' || game.active !== actor || !Number.isFinite(angle) || !Number.isFinite(power)) return false;
   angle = Math.max(-180, Math.min(0, angle));
   power = Math.max(120, Math.min(300, power));
+  if (mole.rusty) {
+    mole.rusty = false;
+    angle = -180 - angle;
+    power = Math.max(120, power * 0.6);
+  }
   const radians = angle * Math.PI / 180;
   const vx = Math.cos(radians) * power;
   const vy = Math.sin(radians) * power;
   const mega = mole.mega;
+  const pierce = mole.pierce;
+  const bounces = mole.bouncy ? 2 : 0;
   mole.mega = false;
-  game.projectile = { x: mole.x + Math.cos(radians) * 14, y: mole.y + Math.sin(radians) * 14, vx, vy, age: 0, mega };
+  mole.pierce = false;
+  mole.bouncy = false;
+  game.projectile = { x: mole.x + Math.cos(radians) * 14, y: mole.y + Math.sin(radians) * 14, vx, vy, age: 0, mega, pierce, bounces };
   game.phase = 'projectile';
   return true;
 }
@@ -166,18 +186,22 @@ function nextTurn(game: Game): void {
     game.winner = alive[0] ?? null;
     return;
   }
-  const nextTeam = 1 - game.moles[game.active].team;
+  const outgoing = game.moles[game.active];
+  outgoing.noJump = false;
+  const nextTeam = 1 - outgoing.team;
   const candidates = game.moles.map((m, i) => ({ m, i })).filter(({ m }) => m.team === nextTeam && m.hp > 0);
   game.active = candidates[game.moves[nextTeam] % candidates.length].i;
   game.moves[nextTeam]++;
   game.jumps = 0;
   game.moveLeft = MOVE_BUDGET;
+  const incoming = game.moles[game.active];
+  if (incoming.rooted) {
+    incoming.rooted = false;
+    game.moveLeft = 0;
+  }
   game.phase = 'playing';
   game.seconds = TURN_SECONDS;
-  if (Math.random() < 0.5 && game.pickups.length < 5) {
-    const px = randomPickupX();
-    spawnPickup(game, px, surface(px) - 16);
-  }
+  if (Math.random() < 0.5 && game.pickups.length < 5) spawnRandomPickup(game);
 }
 
 function collectPickups(game: Game): void {
@@ -188,7 +212,13 @@ function collectPickups(game: Game): void {
     if (p.type === 'heal') mole.hp = Math.min(100, mole.hp + 30);
     else if (p.type === 'shield') mole.shield = true;
     else if (p.type === 'mega') mole.mega = true;
-    else mole.boost = true;
+    else if (p.type === 'boost') mole.boost = true;
+    else if (p.type === 'pierce') mole.pierce = true;
+    else if (p.type === 'bouncy') mole.bouncy = true;
+    else if (p.type === 'rusty') mole.rusty = true;
+    else if (p.type === 'shackle') mole.noJump = true;
+    else if (mole === game.moles[game.active] && game.phase === 'playing') game.moveLeft = 0;
+    else mole.rooted = true;
     game.pickups.splice(i, 1);
   }
 }
@@ -226,6 +256,15 @@ export function tick(game: Game, direction: number): void {
       p.x += p.vx * DT / steps;
       p.y += p.vy * DT / steps;
       if (solid(p.x, p.y, game.holes) || game.moles.some(m => m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < RADIUS)) {
+        const hitMole = game.moles.some(m => m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < RADIUS);
+        if (!hitMole && p.pierce) continue;
+        if (!hitMole && (p.bounces ?? 0) > 0) {
+          p.bounces = (p.bounces ?? 1) - 1;
+          p.vy = -p.vy * 0.55;
+          p.vx *= 0.85;
+          if (p.x >= 0 && p.x < WIDTH) p.y = surface(p.x) - 3;
+          break;
+        }
         explode(game, p.x, p.y, p.mega);
         break;
       }
@@ -260,7 +299,7 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
 
 export function jump(game: Game, actor: number): void {
   const mole = game.moles[game.active];
-  if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded && game.jumps < MAX_JUMPS) {
+  if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded && !mole.noJump && game.jumps < MAX_JUMPS) {
     mole.vy = mole.boost ? -260 : -180;
     mole.boost = false;
     mole.grounded = false;
