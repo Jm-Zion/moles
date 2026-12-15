@@ -322,6 +322,7 @@ function createRenderer() {
           platG.fillStyle(0x2e221d, 1);
           for (const nx of [8, p.w - 8]) { platG.fillCircle(p.x + nx, p.y + p.h / 2, 2.5); }
         });
+        const cloudG = scene.add.graphics().setDepth(1);
         const graphics = scene.add.graphics();
         const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(54, 51).setOrigin(0.5, 0.76).setDepth(4));
         const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '18px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 6, y: 3 }, resolution: 2 }).setOrigin(0.5));
@@ -331,6 +332,8 @@ function createRenderer() {
         const hpShown = new Array(8).fill(100);
         const hpGhost = new Array(8).fill(100);
         const hpHitAt = new Array(8).fill(-10000);
+        const prevGrounded = new Array(8).fill(false);
+        const prevVy = new Array(8).fill(0);
         scene.events.on('update', () => {
           const data = snapshot;
           if (!data?.game) return;
@@ -339,10 +342,28 @@ function createRenderer() {
             const newHoles = game.holes.slice(lastHoles);
             lastHoles = game.holes.length;
             context.clearRect(0, 0, WIDTH, HEIGHT);
-            context.fillStyle = '#a97855';
+            const hash = (n: number) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+            const grad = context.createLinearGradient(0, 300, 0, WATER);
+            grad.addColorStop(0, '#b57e4b'); grad.addColorStop(0.55, '#7c5230'); grad.addColorStop(1, '#5f3d22');
+            context.fillStyle = grad;
             context.beginPath(); context.moveTo(0, WATER);
             for (let x = 0; x <= WIDTH; x++) context.lineTo(x, surface(x));
             context.lineTo(WIDTH, WATER); context.closePath(); context.fill();
+            for (let i = 0; i < 240; i++) {
+              const px = hash(i * 3 + 1) * WIDTH;
+              const top = surface(px);
+              const py = top + 10 + hash(i * 3 + 2) * Math.max(10, WATER - top - 18);
+              const r = 2 + hash(i * 3 + 3) * 5;
+              context.fillStyle = hash(i * 7 + 4) > 0.5 ? 'rgba(70,45,25,0.35)' : 'rgba(214,164,110,0.35)';
+              context.beginPath(); context.ellipse(px, py, r * 1.6, r, 0, 0, Math.PI * 2); context.fill();
+            }
+            for (let i = 0; i < 22; i++) {
+              const px = hash(i * 11 + 40) * WIDTH;
+              const top = surface(px);
+              const py = top + 16 + hash(i * 13 + 2) * Math.max(10, WATER - top - 26);
+              context.fillStyle = 'rgba(155,155,155,0.5)';
+              context.beginPath(); context.ellipse(px, py, 6 + hash(i * 5) * 8, 4 + hash(i * 7) * 5, 0, 0, Math.PI * 2); context.fill();
+            }
             context.save(); context.clip();
             for (const mnt of MOUNDS) {
               const img = scene.textures.exists(`mound-${mnt.kind}`) ? scene.textures.get(`mound-${mnt.kind}`).getSourceImage() : null;
@@ -358,14 +379,49 @@ function createRenderer() {
               }
             }
             context.restore();
-            context.strokeStyle = '#6b8a50'; context.lineWidth = 8; context.beginPath();
+            context.strokeStyle = '#4c7d38'; context.lineWidth = 12; context.lineCap = 'round'; context.beginPath();
             for (let x = 0; x <= WIDTH; x++) x === 0 ? context.moveTo(x, surface(x)) : context.lineTo(x, surface(x));
             context.stroke();
+            context.strokeStyle = '#7ab648'; context.lineWidth = 6; context.beginPath();
+            for (let x = 0; x <= WIDTH; x++) x === 0 ? context.moveTo(x, surface(x) - 4) : context.lineTo(x, surface(x) - 4);
+            context.stroke();
+            context.strokeStyle = '#69a84f'; context.lineWidth = 3; context.beginPath();
+            for (let gx = 18; gx < WIDTH; gx += 41) {
+              const gy = surface(gx);
+              const th = 8 + hash(gx) * 7;
+              context.moveTo(gx, gy - 2); context.lineTo(gx - 4, gy - th);
+              context.moveTo(gx + 3, gy - 2); context.lineTo(gx + 3, gy - th - 3);
+              context.moveTo(gx + 7, gy - 2); context.lineTo(gx + 10, gy - th + 2);
+            }
+            context.stroke();
+            for (let fx = 90; fx < WIDTH; fx += 173) {
+              const fy = surface(fx) - 9;
+              context.fillStyle = '#f6a8bd';
+              for (let k = 0; k < 5; k++) {
+                const a = (k / 5) * Math.PI * 2;
+                context.beginPath(); context.arc(fx + Math.cos(a) * 4, fy + Math.sin(a) * 4, 3.2, 0, Math.PI * 2); context.fill();
+              }
+              context.fillStyle = '#ffd34d';
+              context.beginPath(); context.arc(fx, fy, 3, 0, Math.PI * 2); context.fill();
+            }
             context.globalCompositeOperation = 'destination-out';
             for (const hole of game.holes) { context.beginPath(); context.arc(hole.x, hole.y, hole.r, 0, Math.PI * 2); context.fill(); }
             context.globalCompositeOperation = 'source-over';
             texture.refresh();
+            if (newHoles.length) scene.cameras.main.shake(140, 0.0045);
             for (const hole of newHoles) {
+              const flash = scene.add.circle(hole.x, hole.y, 12, 0xffd34d, 0.9).setDepth(16);
+              scene.tweens.add({ targets: flash, scaleX: hole.r / 12, scaleY: hole.r / 12, alpha: 0, duration: 240, ease: 'Quad.easeOut', onComplete: () => flash.destroy() });
+              const rg = scene.add.graphics().setDepth(15);
+              rg.lineStyle(6, 0xffe9b0, 0.95); rg.strokeCircle(0, 0, hole.r * 0.35);
+              rg.setPosition(hole.x, hole.y);
+              scene.tweens.add({ targets: rg, scaleX: 2.6, scaleY: 2.6, alpha: 0, duration: 380, ease: 'Quad.easeOut', onComplete: () => rg.destroy() });
+              for (let j = 0; j < 6; j++) {
+                const a2 = (Math.PI * 2 * j) / 6 + Math.random() * 0.5;
+                const d2 = 40 + Math.random() * 45;
+                const pc = scene.add.circle(hole.x, hole.y, 3 + Math.random() * 3, [0xffb84d, 0xff8a2b, 0xffe066][j % 3]).setDepth(10);
+                scene.tweens.add({ targets: pc, x: hole.x + Math.cos(a2) * d2, y: hole.y + Math.sin(a2) * d2 + 30, alpha: 0, duration: 400 + Math.random() * 200, onComplete: () => pc.destroy() });
+              }
               for (let i = 0; i < 10; i++) {
                 const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
                 const dist = 45 + Math.random() * 38;
@@ -375,7 +431,21 @@ function createRenderer() {
             }
           }
           graphics.clear();
-          graphics.fillStyle(0x558fa9, 1); graphics.fillRect(0, WATER, WIDTH, HEIGHT - WATER);
+          cloudG.clear();
+          cloudG.fillStyle(0xffffff, 0.75);
+          for (const cl of [{ y: 90, s: 1.2, v: 12, o: 0 }, { y: 155, s: 0.8, v: 8, o: 420 }, { y: 215, s: 1.5, v: 17, o: 820 }, { y: 60, s: 0.6, v: 6, o: 620 }]) {
+            const cx = ((cl.o + (scene.time.now / 1000) * cl.v) % (WIDTH + 280)) - 140;
+            cloudG.fillEllipse(cx, cl.y, 130 * cl.s, 42 * cl.s);
+            cloudG.fillEllipse(cx - 42 * cl.s, cl.y + 8 * cl.s, 80 * cl.s, 30 * cl.s);
+            cloudG.fillEllipse(cx + 46 * cl.s, cl.y + 6 * cl.s, 86 * cl.s, 32 * cl.s);
+          }
+          graphics.fillGradientStyle(0x6fb3cc, 0x6fb3cc, 0x2f6d8a, 0x2f6d8a, 1);
+          graphics.fillRect(0, WATER, WIDTH, HEIGHT - WATER);
+          graphics.lineStyle(3, 0xffffff, 0.45);
+          graphics.beginPath();
+          graphics.moveTo(0, WATER + 4);
+          for (let x = 40; x <= WIDTH; x += 40) graphics.lineTo(x, WATER + 4 + Math.sin(scene.time.now / 280 + x / 55) * 2.5);
+          graphics.strokePath();
           if (game.phase === 'playing' && game.active === data.players[data.seat]?.mole) {
             if (previewGame !== game || previewAngle !== angle.value || previewPower !== power.value) {
               previewGame = game;
@@ -397,12 +467,31 @@ function createRenderer() {
             const textureKey = `mole-${i}-${pose}`;
             const size = 51 + (m.variant % 4) * 4;
             if (scene.textures.exists(textureKey)) {
-              moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(size, size * 0.94).setPosition(m.x, m.y).setFlipX(m.team === 1);
+              const stretch = dead || m.grounded ? 0 : Phaser.Math.Clamp(Math.abs(m.vy) / 800, 0, 0.3);
+              moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(size * (1 - stretch * 0.25), size * 0.94 * (1 + stretch)).setPosition(m.x, m.y).setFlipX(m.team === 1);
             } else {
               moles[i].setVisible(!dead);
               if (!dead) { graphics.fillStyle(color, 1); graphics.fillCircle(m.x, m.y, 9); }
             }
             if (dead) return;
+            let groundY = surface(m.x) + 6;
+            for (const p of PLATFORMS) if (m.x >= p.x && m.x <= p.x + p.w && m.y < p.y) groundY = Math.min(groundY, p.y + 5);
+            const shScale = Phaser.Math.Clamp(1 - (groundY - m.y) / 300, 0.25, 1);
+            graphics.fillStyle(0x2e221d, 0.28 * shScale);
+            graphics.fillEllipse(m.x, groundY, 40 * shScale, 11 * shScale);
+            if (m.grounded && !prevGrounded[i] && prevVy[i] > 180) {
+              for (let k = 0; k < 7; k++) {
+                const a = Math.PI * (k / 6);
+                const dust = scene.add.circle(m.x, m.y + 12, 3 + Math.random() * 3, 0xd9b98a, 0.8).setDepth(9);
+                scene.tweens.add({ targets: dust, x: m.x + Math.cos(a) * (18 + Math.random() * 14) * (k % 2 ? 1 : -1), y: m.y + 12 - Math.random() * 8, alpha: 0, duration: 380, onComplete: () => dust.destroy() });
+              }
+            }
+            if (m.grounded && Math.abs(m.vx) > 40 && Math.random() < 0.03) {
+              const puff = scene.add.circle(m.x - Math.sign(m.vx) * 12, m.y + 12, 4, 0xd9b98a, 0.55).setDepth(9);
+              scene.tweens.add({ targets: puff, y: m.y + 2, alpha: 0, duration: 320, onComplete: () => puff.destroy() });
+            }
+            prevGrounded[i] = m.grounded;
+            prevVy[i] = m.vy;
             const now = scene.time.now;
             if (m.hp < hpPrev[i]) {
               const dmg = hpPrev[i] - m.hp;
