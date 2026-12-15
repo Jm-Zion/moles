@@ -18,3 +18,30 @@ input:focus,select:focus{border-color:#e98565}
 .game-bar{border-radius:18px 18px 0 0}
 .controls{border:2px solid #283e30;border-top:none;border-radius:0 0 18px 18px}
 .art-label{transform:rotate(-3deg)}
+
+/* inventory chips: what you carry, good or bad */
+.my-effects{flex-direction:row!important;flex-wrap:wrap;gap:6px!important;align-items:center;max-width:360px}
+.effect-chip{font-family:'Fredoka',sans-serif;font-weight:600;font-size:12px;border:2px solid #283e30;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.effect-good{background:#dceecf;color:#2f5b34}
+.effect-bad{background:#f6c1b6;color:#7a2318}
+.effect-none{background:transparent;border-color:rgba(255,253,242,.4);color:#cfd8c9;font-family:'DM Sans',sans-serif;font-weight:500}
+
+/* home = fun zone: stickers, wobbles, marquee */
+.home .eyebrow{background:#ffd166;color:#283e30;border:2px solid #283e30;border-radius:999px;display:inline-block;padding:7px 14px;box-shadow:3px 3px 0 #283e30;transform:rotate(-2deg)}
+.home .live-dot{width:10px;height:10px;background:#e0483e;animation:mole-wiggle .8s ease-in-out infinite}
+.home .hero-copy h1{font-size:clamp(64px,7vw,104px);text-shadow:5px 5px 0 #ffd166}
+.home .hero-copy h1 em{display:inline-block;transform:rotate(-3deg) scale(1.06)}
+.home .primary{font-size:17px;padding:16px 26px;transform:rotate(-1.5deg)}
+.home .primary:hover{transform:rotate(1.5deg) scale(1.05)}
+.hero-art{border:3px solid #283e30;border-radius:22px;box-shadow:10px 10px 0 #283e30}
+.art-mole{animation:mole-bob 1.8s ease-in-out infinite}
+.art-mole.mole-two{animation-delay:-.9s}
+@keyframes mole-bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-14px) rotate(3deg)}}
+.art-burst{animation:burst-spin 7s linear infinite}
+@keyframes burst-spin{to{transform:rotate(345deg)}}
+.sticker{position:absolute;z-index:3;font-family:'Fredoka',sans-serif;font-weight:700;border:3px solid #283e30;border-radius:999px;padding:8px 16px;box-shadow:4px 4px 0 #283e30}
+.sticker-boom{background:#ff8a2b;color:#fffdf2;bottom:120px;left:26px;transform:rotate(-8deg);font-size:22px;animation:mole-wiggle 1.4s ease-in-out infinite}
+.sticker-friends{background:#ffd166;color:#283e30;top:26px;left:26px;transform:rotate(3deg);font-size:15px}
+.marquee{grid-column:1/-1;overflow:hidden;background:#283e30;color:#ffd166;border:3px solid #283e30;border-radius:999px;padding:10px 0;transform:rotate(-1deg)}
+.marquee-track{display:inline-block;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:700;letter-spacing:.12em;animation:marquee-move 14s linear infinite}
+@keyframes marquee-move{to{transform:translateX(-50%)}}

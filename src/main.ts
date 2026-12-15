@@ -13,10 +13,10 @@ app.innerHTML = `
     <header class="topbar"><a class="brand" href="/"><span class="brand-icon">✹</span> MOLES<span class="brand-dot">.</span></a><span class="top-note">DES TAUPES, DU BAZOOKA, ZÉRO JARDIN ÉPARGNÉ</span><span class="edition">BÊTA 01 — FUN GARANTI</span></header>
     <section id="home" class="screen home">
       <div class="hero-copy"><span class="eyebrow"><span class="live-dot"></span> 100% TAUPES · 0% SAGESSE</span><h1>Creuse fort,<br>tire loin, fais<br>des <em>BOUM</em><span class="brand-dot"> !</span></h1><p>De 2 à 8 joueurs, des bazookas, des mottes explosives et de la terre partout. La meilleure équipe remporte le jardin… ou ce qu'il en reste.</p><div class="hero-buttons"><button id="create" class="primary">Créer une partie <span>↗</span></button></div><div class="join"><label for="room-code">TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div>
-      <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS… ENFIN, PRESQUE.</strong></div><div class="art-number">01 / 01</div></div>
+      <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS… ENFIN, PRESQUE.</strong></div><div class="art-number">01 / 01</div><div class="sticker sticker-boom" aria-hidden="true">BOUM !</div><div class="sticker sticker-friends" aria-hidden="true">2–8 copains</div></div><div class="marquee" aria-hidden="true"><div class="marquee-track">CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ </div></div>
     </section>
     <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">CHUT… ÇA CREUSE</span><h2>Prépare tes taupes<span class="brand-dot"> !</span></h2><p>Balance le code à ta bande, choisis des noms ridicules et deviens le cauchemar du jardin.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
-    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
+    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT AVEC DE LA TERRE ET DES BÊTISES.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
 
@@ -137,6 +137,39 @@ function renderSnapshot(data: Snapshot) {
   $('#timer').textContent = `${Math.ceil(game.seconds)}s`;
   const myTurn = game.active === me.mole && game.phase === 'playing';
   $('#turn-status').textContent = game.phase === 'finished' ? 'PARTIE TERMINÉE' : myTurn ? 'TON TOUR' : game.phase === 'playing' ? 'TOUR EN COURS' : 'EN COURS…';
+  const mine = game.moles[me.mole];
+  if (mine) {
+    const effects: [boolean, string, boolean][] = [
+      [mine.shield, '🛡 Bouclier', false],
+      [mine.mega, '💣 Méga-motte', false],
+      [mine.boost, '↥ Ressort', false],
+      [mine.pierce, '◆ Perce-terre', false],
+      [mine.bouncy, '● Rebond ×2', false],
+      [mine.rooted, '🌿 Racines : bloqué !', true],
+      [mine.noJump, '⛓ Pas de saut !', true],
+      [mine.rusty, '🔧 Rouillé : visée inversée', true],
+    ];
+    const active2 = effects.filter(([on]) => on);
+    const effectsEl = $('#my-effects');
+    const key = active2.map(([, label]) => label).join('|') || 'none';
+    if (effectsEl.dataset.key !== key) {
+      effectsEl.dataset.key = key;
+      effectsEl.replaceChildren();
+      if (!active2.length) {
+        const s = document.createElement('span');
+        s.className = 'effect-chip effect-none';
+        s.textContent = 'Aucun bonus/malus';
+        effectsEl.append(s);
+      } else {
+        for (const [, label, bad] of active2) {
+          const s = document.createElement('span');
+          s.className = `effect-chip ${bad ? 'effect-bad' : 'effect-good'}`;
+          s.textContent = label;
+          effectsEl.append(s);
+        }
+      }
+    }
+  }
   button('#fire').disabled = !myTurn;
   angle.disabled = power.disabled = !myTurn;
   if (game.phase === 'finished') {
