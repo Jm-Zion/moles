@@ -16,7 +16,7 @@ app.innerHTML = `
       <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS.</strong></div><div class="art-number">01 / 01</div></div>
     </section>
     <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">AVANT LA BATAILLE</span><h2>Prépare ton équipe<span class="brand-dot">.</span></h2><p>Partage le code avec les autres joueurs, puis prépare ta taupe.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
-    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA MEILLEURE TAUPE GAGNE</span><h2>À l'attaque<span class="brand-dot">.</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
+    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA MEILLEURE TAUPE GAGNE</span><h2>À l'attaque<span class="brand-dot">.</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT POUR LES BONS COMBATS.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
 
@@ -168,12 +168,19 @@ function createRenderer() {
         if (mound) scene.load.svg('mound', svgUrl(mound), { width: 300, height: 152 });
         if (moleDefs) {
           snapshot?.teams.forEach((team, teamIndex) => {
-            for (const pose of ['repos', 'marche-a', 'marche-b', 'saut']) {
+            for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko']) {
               const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${team.color}">${moleDefs}<use href="#pose-${pose}"/></svg>`;
               scene.load.svg(`mole-${teamIndex}-${pose}`, svgUrl(svg), { width: 180, height: 170 });
             }
           });
         }
+        const pickupSprites: Record<string, string> = {
+          shield: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><path d="M60 10 L100 27 V58 C100 86 83 102 60 112 C37 102 20 86 20 58 V27 Z" fill="#4f9fe8" stroke="#2e221d" stroke-width="6" stroke-linejoin="round"/><path d="M60 22 L88 34 V58 C88 78 76 92 60 100 C44 92 32 78 32 58 V34 Z" fill="#bfe3f3" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><path d="M44 52 L56 64 L78 40" fill="none" stroke="#2e221d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+          heal: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="44" fill="#fffdf2" stroke="#2e221d" stroke-width="6"/><path d="M60 32 v56 M32 60 h56" stroke="#e0483e" stroke-width="15" stroke-linecap="round"/></svg>`,
+          mega: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><circle cx="58" cy="74" r="34" fill="#8a5631" stroke="#2e221d" stroke-width="5"/><g fill="#a56d3e"><circle cx="45" cy="62" r="8"></circle><circle cx="72" cy="86" r="7"></circle><circle cx="43" cy="88" r="5"></circle></g><path d="M78 50 q8 -18 22 -21" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><polygon points="104,14 107,22 115,22 109,27 111,35 104,30 97,35 99,27 93,22 101,22" fill="#ffd34d" stroke="#2e221d" stroke-width="2" stroke-linejoin="round"/></svg>`,
+          boost: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><path d="M60 104 V48" stroke="#2e221d" stroke-width="12" stroke-linecap="round"/><path d="M60 104 V48" stroke="#3d7be0" stroke-width="7" stroke-linecap="round"/><path d="M34 66 L60 30 L86 66" fill="none" stroke="#2e221d" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 66 L60 30 L86 66" fill="none" stroke="#7fa6d6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 104 h60" stroke="#2e221d" stroke-width="9" stroke-linecap="round"/></svg>`,
+        };
+        for (const [type, svg] of Object.entries(pickupSprites)) scene.load.svg(`pickup-${type}`, svgUrl(svg), { width: 120, height: 120 });
       },
       create() {
         const scene = this as Phaser.Scene;
@@ -184,8 +191,9 @@ function createRenderer() {
         const texture = scene.textures.addCanvas('terrain', canvas)!;
         scene.add.image(0, 0, 'terrain').setOrigin(0);
         const graphics = scene.add.graphics();
-        const moles = Array.from({ length: 4 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(36, 34).setOrigin(0.5, 0.76));
-        const labels = Array.from({ length: 4 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 4, y: 2 } }).setOrigin(0.5));
+        const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(36, 34).setOrigin(0.5, 0.76));
+        const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 4, y: 2 } }).setOrigin(0.5));
+        const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(30, 30).setDepth(5));
         scene.events.on('update', () => {
           const data = snapshot;
           if (!data?.game) return;
@@ -239,17 +247,20 @@ function createRenderer() {
           }
           game.moles.forEach((m, i) => {
             labels[i].setVisible(m.hp > 0);
-            moles[i].setVisible(m.hp > 0);
-            if (m.hp <= 0) return;
             const color = Phaser.Display.Color.HexStringToColor(data.teams[m.team].color).color;
-            const pose = !m.grounded ? 'saut' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
+            const dead = m.hp <= 0;
+            const pose = dead ? 'ko' : !m.grounded ? 'saut' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
             const textureKey = `mole-${m.team}-${pose}`;
             if (scene.textures.exists(textureKey)) {
-              moles[i].setTexture(textureKey).setDisplaySize(36, 34).setPosition(m.x, m.y).setFlipX(m.team === 1);
+              moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(36, 34).setPosition(m.x, m.y).setFlipX(m.team === 1);
             } else {
-              moles[i].setVisible(false);
-              graphics.fillStyle(color, 1); graphics.fillCircle(m.x, m.y, 9);
+              moles[i].setVisible(!dead);
+              if (!dead) { graphics.fillStyle(color, 1); graphics.fillCircle(m.x, m.y, 9); }
             }
+            if (dead) return;
+            if (m.shield) { graphics.lineStyle(2, 0x4f9fe8, 1); graphics.strokeCircle(m.x, m.y, 16); }
+            if (m.mega) { graphics.fillStyle(0xff8a2b, 1); graphics.fillCircle(m.x + 13, m.y - 14, 4); }
+            if (m.boost) { graphics.fillStyle(0x3d7be0, 1); graphics.fillTriangle(m.x - 15, m.y - 18, m.x - 8, m.y - 18, m.x - 11, m.y - 24); }
             if (i === game.active) { graphics.lineStyle(2, color, 1); graphics.strokeCircle(m.x, m.y, 13); }
             labels[i].setText(`${m.name} · ${m.hp}`).setPosition(m.x, m.y - 29);
             if (i === game.active && game.phase === 'playing' && i === data.players[data.seat]?.mole) {
@@ -257,6 +268,14 @@ function createRenderer() {
               graphics.lineStyle(3, 0x26392e, 1); graphics.lineBetween(m.x, m.y, m.x + Math.cos(a) * 25, m.y + Math.sin(a) * 25);
             }
           });
+          game.pickups.forEach((p, i) => {
+            const img = pickups[i];
+            const key = `pickup-${p.type}`;
+            if (!img || !scene.textures.exists(key)) return;
+            img.setVisible(true).setTexture(key).setDisplaySize(30, 30)
+              .setPosition(p.x, p.y + Math.sin(scene.time.now / 300 + p.id * 1.7) * 3);
+          });
+          for (let i = game.pickups.length; i < pickups.length; i++) pickups[i].setVisible(false);
           if (game.projectile) { graphics.fillStyle(0x253b34, 1); graphics.fillCircle(game.projectile.x, game.projectile.y, 4); }
         });
       },

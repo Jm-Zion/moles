@@ -129,4 +129,53 @@ describe('partie', () => {
       for (const mole of game.moles) assert.ok(mole.hp === 100 && mole.name.length > 0);
     }
   });
+
+  it('spawn des bonus sur la map et les ramasse au contact', () => {
+    const game = createGame(teams);
+    assert.ok(game.pickups.length >= 2);
+    const mole = game.moles[0];
+    mole.hp = 50;
+    game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'heal' }];
+    tick(game, 0);
+    assert.equal(mole.hp, 80);
+    assert.equal(game.pickups.length, 0);
+  });
+
+  it('le bouclier absorbe les dégâts d’une explosion', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    mole.shield = true;
+    explode(game, mole.x, surface(mole.x) + 8);
+    assert.equal(mole.hp, 100);
+    assert.equal(mole.shield, false);
+  });
+
+  it('la méga-motte élargit le cratère', () => {
+    const game = createGame(teams);
+    game.moles[0].mega = true;
+    assert.equal(fire(game, 0, -45, 210), true);
+    assert.equal(game.moles[0].mega, false);
+    assert.equal(game.projectile?.mega, true);
+    for (let i = 0; i < 300 && game.holes.length === 0; i++) tick(game, 0);
+    assert.equal(game.holes[0].r, 72);
+  });
+
+  it('le ressort booste le saut', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    game.moles[0].boost = true;
+    jump(game, 0);
+    assert.equal(game.moles[0].vy, -260);
+    assert.equal(game.moles[0].boost, false);
+  });
+
+  it('une taupe morte laisse tomber un bonus', () => {
+    const game = createGame(teams);
+    const mole = game.moles[1];
+    mole.hp = 1;
+    explode(game, mole.x, surface(mole.x) + 8);
+    assert.equal(mole.hp, 0);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    assert.ok(game.pickups.some(p => p.type === 'boost'), 'premier drop = boost (rotation)');
+  });
 });
