@@ -207,7 +207,7 @@ describe('partie', () => {
     for (const p of game.pickups) {
       assert.ok(p.x >= 60 && p.x <= 1140);
       assert.ok(Math.abs(p.y - (surface(p.x) - 24)) < 0.01);
-      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket'].includes(p.type));
+      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple'].includes(p.type));
     }
   });
 
@@ -335,5 +335,44 @@ describe('partie', () => {
     tick(game, 0);
     assert.equal(mole.vx, -645);
     assert.equal(mole.vy, -495);
+  });
+
+  it('la Sainte Grenade rebondit 3 fois puis explose énorme', () => {
+    const game = createGame(teams);
+    game.moles[0].holy = true;
+    assert.equal(fire(game, 0, -60, 200), true);
+    assert.equal(game.projectile?.holy, true);
+    assert.equal(game.projectile?.bounces, 3);
+    const mole = game.moles[0];
+    explode(game, mole.x, surface(mole.x) + 12, { holy: true });
+    assert.equal(game.holes[0].r, 144);
+    assert.equal(mole.hp, 0);
+  });
+
+  it('le Super Lapin vole presque droit et se pilote', () => {
+    const game = createGame(teams);
+    game.moles[0].rabbit = true;
+    assert.equal(fire(game, 0, -90, 200), true);
+    assert.equal(game.projectile?.rabbit, true);
+    assert.equal(game.moles[0].rabbit, false);
+    for (let i = 0; i < 15; i++) tick(game, -1);
+    assert.ok(game.projectile);
+    assert.ok(game.projectile.vy < -350, 'piloté vers le haut, tir vertical boosté');
+  });
+
+  it('le grapin tracte la taupe vers le point d’impact', () => {
+    const game = createGame(teams);
+    for (let i = 0; i < 30; i++) tick(game, 0);
+    const mole = game.moles[0];
+    mole.grapple = true;
+    assert.equal(fire(game, 0, 0, 220), true);
+    assert.equal(game.projectile?.grapple, true);
+    assert.equal(game.projectile?.shooter, 0);
+    let hooked = false;
+    for (let i = 0; i < 200 && game.phase !== 'playing'; i++) {
+      tick(game, 0);
+      if (mole.swing && Math.hypot(mole.vx, mole.vy) > 400) { hooked = true; break; }
+    }
+    assert.ok(hooked, 'la taupe est tractée à 620px/s vers l’impact');
   });
 });

@@ -30,8 +30,8 @@ export interface Team {
   moles: string[];
 }
 export interface Hole { x: number; y: number; r: number }
-export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet' | 'rocket';
-export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket'];
+export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet' | 'rocket' | 'holy' | 'rabbit' | 'grapple';
+export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple'];
 export interface Pickup { id: number; x: number; y: number; type: PickupType }
 export interface Mole {
   x: number; y: number; vx: number; vy: number;
@@ -39,8 +39,9 @@ export interface Mole {
   shield: boolean; mega: boolean; boost: boolean; dropped: boolean;
   pierce: boolean; bouncy: boolean; rooted: boolean; noJump: boolean; rusty: boolean;
   beehive: boolean; banana: boolean; confetti: boolean; variant: number; rocket: boolean;
+  holy: boolean; rabbit: boolean; grapple: boolean; swing: boolean;
 }
-export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number; beehive?: boolean; banana?: boolean; confetti?: boolean; team?: number }
+export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number; beehive?: boolean; banana?: boolean; confetti?: boolean; team?: number; holy?: boolean; rabbit?: boolean; grapple?: boolean; shooter?: number }
 export interface Game {
   moles: Mole[]; holes: Hole[]; active: number; seconds: number;
   phase: 'playing' | 'projectile' | 'settling' | 'finished';
@@ -95,6 +96,7 @@ export function createGame(teams: Team[], count = 4, variants?: number[]): Game 
       shield: false, mega: false, boost: false, dropped: false,
       pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
       beehive: false, banana: false, confetti: false, variant: variants?.[i] ?? Math.floor(Math.random() * 1000000), rocket: false,
+      holy: false, rabbit: false, grapple: false, swing: false,
     });
   }
   const game: Game = {
@@ -135,8 +137,8 @@ function moveMole(m: Mole, game: Game): void {
   if (m.y + RADIUS >= WATER || m.hp <= 0) m.hp = 0;
 }
 
-export function explode(game: Game, x: number, y: number, opts: { mega?: boolean; banana?: boolean; confetti?: boolean } = {}): void {
-  const radius = opts.mega ? 108 : opts.confetti ? 96 : 72;
+export function explode(game: Game, x: number, y: number, opts: { mega?: boolean; banana?: boolean; confetti?: boolean; holy?: boolean } = {}): void {
+  const radius = opts.holy ? 144 : opts.mega ? 108 : opts.confetti ? 96 : 72;
   game.holes.push({ x, y, r: radius });
   for (const mole of game.moles) {
     if (mole.hp <= 0) continue;
@@ -147,9 +149,9 @@ export function explode(game: Game, x: number, y: number, opts: { mega?: boolean
     const force = Math.max(0, 1 - distance / (radius + 22));
     const shielded = mole.shield;
     if (shielded) mole.shield = false;
-    const baseDmg = opts.confetti ? 0 : (opts.mega ? 90 : 33) * (opts.banana ? 0.5 : 1);
+    const baseDmg = opts.confetti ? 0 : (opts.holy ? 120 : opts.mega ? 90 : 33) * (opts.banana ? 0.5 : 1);
     if (!shielded) mole.hp = Math.max(0, mole.hp - Math.round(baseDmg * force));
-    const k = (opts.mega ? 1.3 : 1) * (opts.banana ? 1.8 : 1) * (opts.confetti ? 1.6 : 1) * (shielded ? 0.25 : 1);
+    const k = (opts.holy ? 1.5 : opts.mega ? 1.3 : 1) * (opts.banana ? 1.8 : 1) * (opts.confetti ? 1.6 : 1) * (shielded ? 0.25 : 1);
     mole.vx += (dx / (distance || 1)) * 285 * force * k;
     mole.vy -= (0.5 + Math.abs(dy) / (distance || 1)) * 240 * force * k;
   }
@@ -169,21 +171,29 @@ export function fire(game: Game, actor: number, angle: number, power: number): b
     power = Math.max(180, power * 0.6);
   }
   const radians = angle * Math.PI / 180;
-  const vx = Math.cos(radians) * power;
-  const vy = Math.sin(radians) * power;
+  let vx = Math.cos(radians) * power;
+  let vy = Math.sin(radians) * power;
   const mega = mole.mega;
   const pierce = mole.pierce;
-  const bounces = mole.bouncy ? 2 : 0;
+  const holy = mole.holy;
+  const rabbit = mole.rabbit;
+  const grapple = mole.grapple;
+  const bounces = holy ? 3 : mole.bouncy ? 2 : 0;
   const beehive = mole.beehive;
   const banana = mole.banana;
   const confetti = mole.confetti;
+  if (rabbit) { vx *= 1.25; vy *= 1.25; }
+  if (grapple) { vx *= 1.45; vy *= 1.45; }
   mole.mega = false;
   mole.pierce = false;
   mole.bouncy = false;
   mole.beehive = false;
   mole.banana = false;
   mole.confetti = false;
-  game.projectile = { x: mole.x + Math.cos(radians) * 21, y: mole.y + Math.sin(radians) * 21, vx, vy, age: 0, mega, pierce, bounces, beehive, banana, confetti, team: mole.team };
+  mole.holy = false;
+  mole.rabbit = false;
+  mole.grapple = false;
+  game.projectile = { x: mole.x + Math.cos(radians) * 21, y: mole.y + Math.sin(radians) * 21, vx, vy, age: 0, mega, pierce, bounces, beehive, banana, confetti, team: mole.team, holy, rabbit, grapple, shooter: game.active };
   game.phase = 'projectile';
   return true;
 }
@@ -227,6 +237,9 @@ function collectPickups(game: Game): void {
     else if (p.type === 'beehive') mole.beehive = true;
     else if (p.type === 'banana') mole.banana = true;
     else if (p.type === 'confetti') mole.confetti = true;
+    else if (p.type === 'holy') mole.holy = true;
+    else if (p.type === 'rabbit') mole.rabbit = true;
+    else if (p.type === 'grapple') mole.grapple = true;
     else if (p.type === 'rocket') {
       const dir = mole.x < WIDTH / 2 ? 1 : -1;
       mole.vx = dir * 645;
@@ -265,11 +278,11 @@ export function tick(game: Game, direction: number): void {
   if (game.phase === 'finished') return;
   const active = game.moles[game.active];
   const prevX = active.x;
-  if (game.phase === 'playing' && active.hp > 0 && !active.rocket) {
+  if (game.phase === 'playing' && active.hp > 0 && !active.rocket && !active.swing) {
     active.vx = game.moveLeft > 0 ? Math.max(-1, Math.min(1, direction)) * 128 : 0;
   }
   for (const mole of game.moles) moveMole(mole, game);
-  for (const mole of game.moles) if (mole.rocket && mole.grounded) mole.rocket = false;
+  for (const mole of game.moles) if ((mole.rocket || mole.swing) && mole.grounded) { mole.rocket = false; mole.swing = false; }
   if (game.phase === 'playing') game.moveLeft = Math.max(0, game.moveLeft - Math.abs(active.x - prevX));
   collectPickups(game);
   dropDeadPickups(game);
@@ -281,7 +294,8 @@ export function tick(game: Game, direction: number): void {
     }
   } else if (game.phase === 'projectile' && game.projectile) {
     const p = game.projectile;
-    p.vy += 360 * DT;
+    p.vy += (p.rabbit ? 55 : p.grapple ? 0 : 360) * DT;
+    if (p.rabbit && direction) p.vy += direction * 620 * DT;
     if (p.beehive) {
       const foes = game.moles.filter(m => m.hp > 0 && m.team !== p.team);
       foes.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
@@ -304,6 +318,20 @@ export function tick(game: Game, direction: number): void {
       p.y += p.vy * DT / steps;
       if (solid(p.x, p.y, game.holes) || game.moles.some(m => m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < RADIUS)) {
         const hitMole = game.moles.some(m => m.hp > 0 && Math.hypot(m.x - p.x, m.y - p.y) < RADIUS);
+        if (p.grapple && p.shooter !== undefined) {
+          const sh = game.moles[p.shooter];
+          if (sh && sh.hp > 0) {
+            const dx = p.x - sh.x, dy = p.y - sh.y;
+            const d = Math.hypot(dx, dy) || 1;
+            sh.vx = (dx / d) * 620;
+            sh.vy = (dy / d) * 620;
+            sh.swing = true;
+          }
+          game.projectile = null;
+          game.phase = 'settling';
+          game.settle = 0;
+          break;
+        }
         if (!hitMole && p.pierce) continue;
         if (!hitMole && (p.bounces ?? 0) > 0) {
           p.bounces = (p.bounces ?? 1) - 1;
@@ -312,7 +340,7 @@ export function tick(game: Game, direction: number): void {
           if (p.x >= 0 && p.x < WIDTH) p.y = surface(p.x) - 3;
           break;
         }
-        explode(game, p.x, p.y, { mega: p.mega, banana: p.banana, confetti: p.confetti });
+        explode(game, p.x, p.y, { mega: p.mega, banana: p.banana, confetti: p.confetti, holy: p.holy });
         break;
       }
     }

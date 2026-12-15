@@ -67,7 +67,12 @@ class MolesRoom extends Room {
     });
     this.onMessage('move', (client, value: unknown) => {
       const player = this.players.find(p => p.id === client.sessionId);
-      if (!this.game || !player || this.game.phase !== 'playing' || this.game.active !== player.mole) return;
+      if (!this.game || !player) return;
+      if (this.game.phase === 'projectile' && this.game.projectile?.rabbit && this.game.active === player.mole) {
+        if (value === -1 || value === 0 || value === 1) this.direction = value;
+        return;
+      }
+      if (this.game.phase !== 'playing' || this.game.active !== player.mole) return;
       if (value === -1 || value === 0 || value === 1) this.direction = value;
     });
     this.onMessage('jump', client => {
