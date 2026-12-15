@@ -283,6 +283,10 @@ function createRenderer() {
         const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 4, y: 2 }, resolution: 2 }).setOrigin(0.5));
         const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(34, 34).setDepth(5));
         const projectileImg = scene.add.image(0, 0, 'pickup-mega').setDisplaySize(18, 18).setDepth(6).setVisible(false);
+        const hpPrev = new Array(8).fill(100);
+        const hpShown = new Array(8).fill(100);
+        const hpGhost = new Array(8).fill(100);
+        const hpHitAt = new Array(8).fill(-10000);
         scene.events.on('update', () => {
           const data = snapshot;
           if (!data?.game) return;
@@ -355,6 +359,37 @@ function createRenderer() {
               if (!dead) { graphics.fillStyle(color, 1); graphics.fillCircle(m.x, m.y, 9); }
             }
             if (dead) return;
+            const now = scene.time.now;
+            if (m.hp < hpPrev[i]) {
+              const dmg = hpPrev[i] - m.hp;
+              hpHitAt[i] = now;
+              const t = scene.add.text(m.x, m.y - 64, `-${dmg}`, { fontFamily: 'Arial', fontSize: '17px', fontStyle: 'bold', color: '#e0483e', stroke: '#fffdf2', strokeThickness: 4 }).setOrigin(0.5).setDepth(20);
+              scene.tweens.add({ targets: t, y: m.y - 94, alpha: 0, duration: 850, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
+            } else if (m.hp > hpPrev[i]) {
+              const t = scene.add.text(m.x, m.y - 64, `+${m.hp - hpPrev[i]}`, { fontFamily: 'Arial', fontSize: '15px', fontStyle: 'bold', color: '#3d9b4f', stroke: '#fffdf2', strokeThickness: 4 }).setOrigin(0.5).setDepth(20);
+              scene.tweens.add({ targets: t, y: m.y - 88, alpha: 0, duration: 750, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
+            }
+            hpPrev[i] = m.hp;
+            hpShown[i] += (m.hp - hpShown[i]) * 0.18;
+            if (Math.abs(m.hp - hpShown[i]) < 0.6) hpShown[i] = m.hp;
+            if (now - hpHitAt[i] > 450) hpGhost[i] += (m.hp - hpGhost[i]) * 0.07;
+            else hpGhost[i] = Math.max(hpGhost[i], m.hp);
+            if (hpGhost[i] < m.hp || Math.abs(m.hp - hpGhost[i]) < 0.6) hpGhost[i] = m.hp;
+            const sinceHit = now - hpHitAt[i];
+            if (sinceHit < 140) { moles[i].x += (Math.random() - 0.5) * 4; moles[i].y += (Math.random() - 0.5) * 3; }
+            const bx = m.x - 25, by = m.y - 46, bw = 50, bh = 10;
+            const frac = Phaser.Math.Clamp(hpShown[i] / 100, 0, 1);
+            const ghostFrac = Phaser.Math.Clamp(hpGhost[i] / 100, 0, 1);
+            const lowPulse = m.hp <= 25 ? 0.65 + 0.35 * Math.sin(now / 130) : 1;
+            graphics.fillStyle(0x2e221d, 1); graphics.fillRoundedRect(bx, by, bw, bh, 5);
+            graphics.fillStyle(0xf3e6cf, 1); graphics.fillRoundedRect(bx + 2, by + 2, bw - 4, bh - 4, 3);
+            if (ghostFrac > 0) { graphics.fillStyle(0xffb199, 0.95); graphics.fillRoundedRect(bx + 2, by + 2, (bw - 4) * ghostFrac, bh - 4, 3); }
+            const barColor = frac > 0.5 ? 0x63c74d : frac > 0.25 ? 0xffc857 : 0xe0483e;
+            if (frac > 0) { graphics.fillStyle(barColor, lowPulse); graphics.fillRoundedRect(bx + 2, by + 2, (bw - 4) * frac, bh - 4, 3); }
+            const flash = Math.max(0, 1 - sinceHit / 350);
+            if (flash > 0 && frac > 0) { graphics.fillStyle(0xffffff, flash * 0.75); graphics.fillRoundedRect(bx + 2, by + 2, (bw - 4) * frac, bh - 4, 3); }
+            graphics.lineStyle(2, 0x2e221d, 0.35);
+            for (const q of [0.25, 0.5, 0.75]) { const tx = bx + 2 + (bw - 4) * q; graphics.lineBetween(tx, by + 2, tx, by + bh - 2); }
             if (m.shield) { graphics.lineStyle(2, 0x4f9fe8, 1); graphics.strokeCircle(m.x, m.y, 16); }
             if (m.mega) { graphics.fillStyle(0xff8a2b, 1); graphics.fillCircle(m.x + 13, m.y - 14, 4); }
             if (m.boost) { graphics.fillStyle(0x3d7be0, 1); graphics.fillTriangle(m.x - 15, m.y - 18, m.x - 8, m.y - 18, m.x - 11, m.y - 24); }
@@ -367,7 +402,7 @@ function createRenderer() {
             if (m.noJump) { graphics.fillStyle(0x555555, 1); graphics.fillCircle(m.x - 13, m.y - 14, 3); }
             if (m.rooted) { graphics.fillStyle(0x8a5631, 1); graphics.fillCircle(m.x + 13, m.y - 6, 3); }
             if (i === game.active) { graphics.lineStyle(2, color, 1); graphics.strokeCircle(m.x, m.y, 13); }
-            labels[i].setText(`${m.name} · ${m.hp}`).setPosition(m.x, m.y - 29);
+            labels[i].setText(m.name).setPosition(m.x, m.y - 56);
             if (i === game.active && game.phase === 'playing' && i === data.players[data.seat]?.mole) {
               const a = Number(angle.value) * Math.PI / 180;
               graphics.lineStyle(3, 0x26392e, 1); graphics.lineBetween(m.x, m.y, m.x + Math.cos(a) * 25, m.y + Math.sin(a) * 25);
