@@ -214,12 +214,41 @@ function createRenderer() {
         };
         for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 600, height: 304 });
         if (moleDefs) {
-          snapshot?.teams.forEach((team, teamIndex) => {
+          const hats = [
+            `<polygon points="82,8 108,62 56,62" fill="#ef6b73" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><path d="M70 34 L96 34 M75 48 L101 48" stroke="#ffd166" stroke-width="5"/><circle cx="82" cy="8" r="8" fill="#4f9fe8" stroke="#2e221d" stroke-width="3"/>`,
+            `<path d="M56 60 L56 34 L70 48 L82 28 L94 48 L108 34 L108 60 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><circle cx="82" cy="54" r="4" fill="#e0483e"/><circle cx="64" cy="56" r="3" fill="#4f9fe8"/>`,
+            `<path d="M52 62 C52 38 68 28 84 28 C100 28 112 42 112 62 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4"/><rect x="50" y="58" width="64" height="8" rx="4" fill="#2e221d"/><circle cx="104" cy="48" r="8" fill="#fff7cc" stroke="#2e221d" stroke-width="3"/>`,
+            `<g fill="#ffffff" stroke="#2e221d" stroke-width="4"><circle cx="66" cy="34" r="15"/><circle cx="84" cy="24" r="17"/><circle cx="102" cy="34" r="15"/><rect x="56" y="42" width="56" height="20" rx="6"/></g>`,
+            `<g fill="#ef95a6" stroke="#2e221d" stroke-width="3"><circle cx="52" cy="34" r="8"/><circle cx="76" cy="34" r="8"/><circle cx="64" cy="24" r="8"/><circle cx="64" cy="46" r="8"/></g><circle cx="64" cy="35" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
+            `<line x1="82" y1="58" x2="82" y2="32" stroke="#2e221d" stroke-width="5"/><ellipse cx="60" cy="26" rx="24" ry="7" fill="#4f9fe8" stroke="#2e221d" stroke-width="3" transform="rotate(-14 60 26)"/><ellipse cx="104" cy="26" rx="24" ry="7" fill="#ef6b73" stroke="#2e221d" stroke-width="3" transform="rotate(14 104 26)"/><circle cx="82" cy="30" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
+            `<path d="M84 58 C92 40 100 34 112 30" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="28" r="10" fill="#ffffff" stroke="#2e221d" stroke-width="3"/><circle cx="118" cy="28" r="4" fill="#1b1411"/>`,
+            `<path d="M58 60 L66 28 L76 50 L86 22 L96 48 L104 30 L110 60 Z" fill="#e0483e" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/>`,
+          ];
+          const faces = [
+            ``,
+            `<rect x="90" y="70" width="36" height="18" rx="8" fill="#1b1411"/><line x1="90" y1="76" x2="64" y2="72" stroke="#1b1411" stroke-width="5"/>`,
+            `<circle cx="106" cy="80" r="13" fill="rgba(255,255,255,0.18)" stroke="#c9972f" stroke-width="4"/><path d="M116 90 C124 104 122 116 112 126" fill="none" stroke="#c9972f" stroke-width="3"/>`,
+            `<path d="M112 104 C122 98 134 100 142 106 C134 112 122 112 112 104 Z" fill="#8a5631" stroke="#2e221d" stroke-width="3"/>`,
+            `<polygon points="104,118 88,108 88,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><polygon points="104,118 120,108 120,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><circle cx="104" cy="118" r="5" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/>`,
+          ];
+          const scarfColors = ['#4f9fe8', '#ef6b73', '#8bcf8b', '#ffc857'];
+          const scarf = (c: string) => `<path d="M58 116 C76 108 96 108 110 118 L104 132 C88 124 72 124 60 130 Z" fill="${c}" stroke="#2e221d" stroke-width="3"/><polygon points="96,128 112,150 92,146" fill="${c}" stroke="#2e221d" stroke-width="3"/>`;
+          const gameMoles = snapshot?.game?.moles ?? [];
+          const count = Math.max(gameMoles.length, 8);
+          for (let idx = 0; idx < count; idx++) {
+            const mole = gameMoles[idx];
+            const teamIndex = mole?.team ?? idx % 2;
+            const team = snapshot?.teams[teamIndex];
+            if (!team) continue;
+            let seed = (mole?.variant ?? idx * 997 + 13) >>> 0 || 1;
+            const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
+            const accessories = hats[rnd(hats.length)] + faces[rnd(faces.length)] + (rnd(3) === 0 ? scarf(scarfColors[rnd(scarfColors.length)]) : '');
             for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko', 'visee']) {
-              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${team.color}">${moleDefs}<use href="#pose-${pose}"/></svg>`;
-              scene.load.svg(`mole-${teamIndex}-${pose}`, svgUrl(svg), { width: 360, height: 340 });
+              const offset = pose === 'saut' ? 'translate(0,-28)' : pose === 'marche-a' ? 'translate(0,-3)' : '';
+              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${team.color}">${moleDefs}<g transform="${offset}"><use href="#pose-${pose}"/>${accessories}</g></svg>`;
+              scene.load.svg(`mole-${idx}-${pose}`, svgUrl(svg), { width: 360, height: 340 });
             }
-          });
+          }
         }
         const pickupSprites: Record<string, string> = {
           shield: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><path d="M60 10 L100 27 V58 C100 86 83 102 60 112 C37 102 20 86 20 58 V27 Z" fill="#4f9fe8" stroke="#2e221d" stroke-width="6" stroke-linejoin="round"/><path d="M60 22 L88 34 V58 C88 78 76 92 60 100 C44 92 32 78 32 58 V34 Z" fill="#bfe3f3" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><path d="M44 52 L56 64 L78 40" fill="none" stroke="#2e221d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
@@ -317,9 +346,10 @@ function createRenderer() {
             const dead = m.hp <= 0;
             const aiming = i === game.active && game.phase === 'playing';
             const pose = dead ? 'ko' : !m.grounded ? 'saut' : aiming ? 'visee' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
-            const textureKey = `mole-${m.team}-${pose}`;
+            const textureKey = `mole-${i}-${pose}`;
+            const size = 34 + (m.variant % 4) * 3;
             if (scene.textures.exists(textureKey)) {
-              moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(36, 34).setPosition(m.x, m.y).setFlipX(m.team === 1);
+              moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(size, size * 0.94).setPosition(m.x, m.y).setFlipX(m.team === 1);
             } else {
               moles[i].setVisible(!dead);
               if (!dead) { graphics.fillStyle(color, 1); graphics.fillCircle(m.x, m.y, 9); }

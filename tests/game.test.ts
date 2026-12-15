@@ -127,7 +127,7 @@ describe('partie', () => {
       assert.equal(game.moles.length, count);
       assert.equal(game.moles.filter(m => m.team === 0).length, Math.ceil(count / 2));
       assert.equal(game.moles.filter(m => m.team === 1).length, Math.floor(count / 2));
-      for (const mole of game.moles) assert.ok(mole.hp === 100 && mole.name.length > 0);
+      for (const mole of game.moles) assert.ok(mole.hp === 100 && mole.name.length > 0 && Number.isInteger(mole.variant) && mole.variant >= 0);
     }
   });
 

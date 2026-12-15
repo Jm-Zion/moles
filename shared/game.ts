@@ -38,7 +38,7 @@ export interface Mole {
   hp: number; team: number; name: string; grounded: boolean;
   shield: boolean; mega: boolean; boost: boolean; dropped: boolean;
   pierce: boolean; bouncy: boolean; rooted: boolean; noJump: boolean; rusty: boolean;
-  beehive: boolean; banana: boolean; confetti: boolean;
+  beehive: boolean; banana: boolean; confetti: boolean; variant: number;
 }
 export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number; beehive?: boolean; banana?: boolean; confetti?: boolean; team?: number }
 export interface Game {
@@ -94,7 +94,7 @@ export function createGame(teams: Team[], count = 4): Game {
       team: t, name: teams[t].moles[k] ?? `Taupe ${i + 1}`, grounded: false,
       shield: false, mega: false, boost: false, dropped: false,
       pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
-      beehive: false, banana: false, confetti: false,
+      beehive: false, banana: false, confetti: false, variant: Math.floor(Math.random() * 1000000),
     });
   }
   const game: Game = {
