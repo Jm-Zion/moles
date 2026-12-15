@@ -14,19 +14,19 @@ describe('partie', () => {
     assert.equal(fire(game, 2, -45, 200), false);
     assert.equal(fire(game, 0, NaN, 200), false);
     assert.equal(fire(game, 0, 1000, 1000), true);
-    assert.equal(game.projectile?.vx, 300);
+    assert.equal(game.projectile?.vx, 450);
     assert.equal(fire(game, 0, -45, 200), false);
   });
 
   it('détruit le terrain et blesse les taupes proches', () => {
     const game = createGame(teams);
     const mole = game.moles[0];
-    const y = surface(mole.x) + 8;
+    const y = surface(mole.x) + 12;
     assert.equal(solid(mole.x, y, game.holes), true);
     explode(game, mole.x, y);
     assert.equal(solid(mole.x, y, game.holes), false);
     assert.ok(mole.hp < 100);
-    assert.equal(mole.hp, 76, 'dégâts de base ÷2 (33 à force max, ~71% ici)');
+    assert.equal(mole.hp, 76, 'dégâts de base ÷2 (33 à force max, ~72% ici)');
     assert.equal(game.phase, 'settling');
   });
 
@@ -56,7 +56,7 @@ describe('partie', () => {
     assert.notDeepEqual(trajectory(game, -60, 210), standard);
     assert.notDeepEqual(trajectory(game, -45, 150), standard);
     const impact = standard.at(-1)!;
-    game.holes.push({ ...impact, r: 48 });
+    game.holes.push({ ...impact, r: 72 });
     assert.notDeepEqual(trajectory(game, -45, 210).at(-1), impact);
   });
 
@@ -113,7 +113,7 @@ describe('partie', () => {
     const game = createGame(teams);
     const cx = MOUNDS[0].x;
     const moundTop = surface(cx);
-    const baseTop = 310;
+    const baseTop = 465;
     assert.ok(moundTop < baseTop, 'la motte surélève la surface');
     assert.equal(solid(cx, moundTop + 5, game.holes), true);
     assert.equal(solid(cx, moundTop - 2, game.holes), false);
@@ -160,7 +160,7 @@ describe('partie', () => {
     assert.equal(game.moles[0].mega, false);
     assert.equal(game.projectile?.mega, true);
     for (let i = 0; i < 300 && game.holes.length === 0; i++) tick(game, 0);
-    assert.equal(game.holes[0].r, 72);
+    assert.equal(game.holes[0].r, 108);
   });
 
   it('le ressort booste le saut', () => {
@@ -168,7 +168,7 @@ describe('partie', () => {
     for (let i = 0; i < 30; i++) tick(game, 0);
     game.moles[0].boost = true;
     jump(game, 0);
-    assert.equal(game.moles[0].vy, -260);
+    assert.equal(game.moles[0].vy, -390);
     assert.equal(game.moles[0].boost, false);
   });
 
@@ -198,15 +198,15 @@ describe('partie', () => {
   it('plusieurs types de mottes avec des profils différents', () => {
     assert.deepEqual(MOUNDS.map(m => m.kind), ['dirt', 'grass', 'rock']);
     assert.ok(MOUNDS[2].rise > MOUNDS[1].rise, 'le rocher surélève plus que l’herbe');
-    assert.ok(surface(650) < 310 && surface(400) < 310, 'les deux surélèvent la surface de base');
+    assert.ok(surface(975) < 465 && surface(600) < 465, 'les deux surélèvent la surface de base');
   });
 
   it('les bonus initiaux popent à des positions valides', () => {
     const game = createGame(teams);
     assert.equal(game.pickups.length, 3);
     for (const p of game.pickups) {
-      assert.ok(p.x >= 60 && p.x <= 740);
-      assert.ok(Math.abs(p.y - (surface(p.x) - 16)) < 0.01);
+      assert.ok(p.x >= 60 && p.x <= 1140);
+      assert.ok(Math.abs(p.y - (surface(p.x) - 24)) < 0.01);
       assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket'].includes(p.type));
     }
   });
@@ -274,7 +274,7 @@ describe('partie', () => {
     game.moles[0].rusty = true;
     assert.equal(fire(game, 0, -45, 200), true);
     assert.ok((game.projectile?.vx ?? 0) < 0, 'tir inversé vers la gauche');
-    assert.ok(Math.abs(game.projectile?.vx ?? 99) < 100, 'puissance réduite');
+    assert.ok(Math.abs(game.projectile?.vx ?? 99) < 140, 'puissance réduite');
     assert.equal(game.moles[0].rusty, false);
   });
 
@@ -291,7 +291,7 @@ describe('partie', () => {
   it('la banane fait moitié des dégâts mais propulse plus fort', () => {
     const game = createGame(teams);
     const mole = game.moles[0];
-    explode(game, mole.x, surface(mole.x) + 8, { banana: true });
+    explode(game, mole.x, surface(mole.x) + 12, { banana: true });
     assert.equal(mole.hp, 88);
     assert.ok(mole.vy < 0);
   });
@@ -321,11 +321,11 @@ describe('partie', () => {
     assert.ok(mole.x < 400);
     game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'rocket' }];
     tick(game, 0);
-    assert.equal(mole.vx, 430);
-    assert.equal(mole.vy, -330);
+    assert.equal(mole.vx, 645);
+    assert.equal(mole.vy, -495);
     assert.equal(mole.rocket, true);
     tick(game, -1);
-    assert.ok(mole.vx > 300, 'le contrôle du joueur n’écrase pas le vol');
+    assert.ok(mole.vx > 450, 'le contrôle du joueur n’écrase pas le vol');
   });
 
   it('la fusée part vers la gauche depuis le côté droit', () => {
@@ -333,7 +333,7 @@ describe('partie', () => {
     const mole = game.moles[1];
     game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'rocket' }];
     tick(game, 0);
-    assert.equal(mole.vx, -430);
-    assert.equal(mole.vy, -330);
+    assert.equal(mole.vx, -645);
+    assert.equal(mole.vy, -495);
   });
 });

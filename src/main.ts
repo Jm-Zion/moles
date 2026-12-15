@@ -16,7 +16,7 @@ app.innerHTML = `
       <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS… ENFIN, PRESQUE.</strong></div><div class="art-number">01 / 01</div><div class="sticker sticker-boom" aria-hidden="true">BOUM !</div><div class="sticker sticker-friends" aria-hidden="true">2–8 copains</div><div class="join ticket"><label for="room-code">TON TICKET — TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div><div class="marquee" aria-hidden="true"><div class="marquee-track">CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ </div></div>
     </section>
     <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">CHUT… ÇA CREUSE</span><h2>Prépare tes taupes<span class="brand-dot"> !</span></h2><p>Balance le code à ta bande, choisis des noms ridicules et deviens le cauchemar du jardin.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><div id="mole-preview" class="mole-preview" aria-label="Aperçu de ta taupe"></div><button id="random-style" class="secondary wide" type="button">🎲 Style aléatoire</button><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
-    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
+    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">315</output><input id="power" type="range" min="180" max="450" value="315"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT AVEC DE LA TERRE ET DES BÊTISES.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
 
@@ -244,12 +244,12 @@ function createRenderer() {
           const colors = palettes[Math.floor(Math.random() * palettes.length)];
           scene.load.svg('background', svgUrl(background.replace('viewBox="0 0 1920 1080"', 'viewBox="0 0 1920 880" preserveAspectRatio="none"').replace(/{{(\w+)}}/g, (_, key: string) => colors[key] ?? '')), { width: WIDTH * 2, height: HEIGHT * 2 });
         }
-        if (mound) scene.load.svg('mound-dirt', svgUrl(mound), { width: 600, height: 304 });
+        if (mound) scene.load.svg('mound-dirt', svgUrl(mound), { width: 900, height: 456 });
         const moundSprites: Record<string, string> = {
           rock: `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="152" viewBox="0 0 300 152"><polygon points="15,152 55,72 105,28 155,14 208,44 258,82 288,152" fill="#9aa4ae" stroke="#2e221d" stroke-width="5" stroke-linejoin="round"/><polygon points="105,28 155,14 170,80 120,95" fill="#c3cbd2" opacity="0.85"/><polygon points="208,44 258,82 230,152 185,110" fill="#7d8894" opacity="0.8"/><g stroke="#2e221d" stroke-width="3" fill="none" stroke-linecap="round"><path d="M120 95 L140 118 L132 140"/><path d="M185 110 L205 128"/></g><g fill="#6a7682"><circle cx="70" cy="110" r="6"/><circle cx="235" cy="120" r="5"/><circle cx="160" cy="60" r="4"/></g></svg>`,
           grass: `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="152" viewBox="0 0 300 152"><path d="M8,152 C40,70 95,18 150,14 C205,18 260,70 292,152 Z" fill="#6aa84f" stroke="#2e221d" stroke-width="5" stroke-linejoin="round"/><path d="M40,140 C80,80 115,45 150,38 C120,70 95,110 80,148 Z" fill="#8fce6a" opacity="0.7"/><g stroke="#2e5d23" stroke-width="3" fill="none" stroke-linecap="round"><path d="M70 60 l-6 -14 M78 58 l2 -15 M225 55 l6 -14 M218 58 l-2 -15 M150 30 l0 -14"/></g><g><circle cx="95" cy="42" r="5" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/><circle cx="205" cy="40" r="5" fill="#ef95a6" stroke="#2e221d" stroke-width="2"/><circle cx="150" cy="26" r="4" fill="#ffffff" stroke="#2e221d" stroke-width="2"/></g><g fill="#4c7d38"><ellipse cx="80" cy="115" rx="14" ry="7"/><ellipse cx="220" cy="120" rx="16" ry="8"/></g></svg>`,
         };
-        for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 600, height: 304 });
+        for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 900, height: 456 });
         if (moleDefs) {
           // accessories: accessorySvg() (module level, shared with lobby preview)
           const gameMoles = snapshot?.game?.moles ?? [];
@@ -296,9 +296,9 @@ function createRenderer() {
         scene.add.image(0, 0, 'terrain').setOrigin(0).setDisplaySize(WIDTH, HEIGHT);
         const graphics = scene.add.graphics();
         const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(36, 34).setOrigin(0.5, 0.76));
-        const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '12px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 4, y: 2 }, resolution: 2 }).setOrigin(0.5));
-        const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(34, 34).setDepth(5));
-        const projectileImg = scene.add.image(0, 0, 'pickup-mega').setDisplaySize(18, 18).setDepth(6).setVisible(false);
+        const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '18px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 6, y: 3 }, resolution: 2 }).setOrigin(0.5));
+        const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(51, 51).setDepth(5));
+        const projectileImg = scene.add.image(0, 0, 'pickup-mega').setDisplaySize(27, 27).setDepth(6).setVisible(false);
         const hpPrev = new Array(8).fill(100);
         const hpShown = new Array(8).fill(100);
         const hpGhost = new Array(8).fill(100);
@@ -340,9 +340,9 @@ function createRenderer() {
             for (const hole of newHoles) {
               for (let i = 0; i < 10; i++) {
                 const a = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-                const dist = 30 + Math.random() * 25;
-                const p = scene.add.circle(hole.x, hole.y, 2 + Math.random() * 3, 0x8a5631).setDepth(10);
-                scene.tweens.add({ targets: p, x: hole.x + Math.cos(a) * dist, y: hole.y + Math.sin(a) * dist + 25, alpha: 0, duration: 450 + Math.random() * 200, onComplete: () => p.destroy() });
+                const dist = 45 + Math.random() * 38;
+                const p = scene.add.circle(hole.x, hole.y, 3 + Math.random() * 4, 0x8a5631).setDepth(10);
+                scene.tweens.add({ targets: p, x: hole.x + Math.cos(a) * dist, y: hole.y + Math.sin(a) * dist + 38, alpha: 0, duration: 450 + Math.random() * 200, onComplete: () => p.destroy() });
               }
             }
           }
@@ -356,9 +356,9 @@ function createRenderer() {
               previewPoints = trajectory(game, Number(angle.value), Number(power.value));
             }
             graphics.fillStyle(0xfff4ce, 0.9);
-            for (const point of previewPoints) graphics.fillCircle(point.x, point.y, 2.5);
+            for (const point of previewPoints) graphics.fillCircle(point.x, point.y, 4);
             const impact = previewPoints.at(-1);
-            if (impact) { graphics.lineStyle(2, 0xfff4ce, 0.9); graphics.strokeCircle(impact.x, impact.y, 5); }
+            if (impact) { graphics.lineStyle(3, 0xfff4ce, 0.9); graphics.strokeCircle(impact.x, impact.y, 8); }
           }
           game.moles.forEach((m, i) => {
             labels[i].setVisible(m.hp > 0);
@@ -367,7 +367,7 @@ function createRenderer() {
             const aiming = i === game.active && game.phase === 'playing';
             const pose = dead ? 'ko' : !m.grounded ? 'saut' : aiming ? 'visee' : Math.abs(m.vx) > 5 ? (Math.floor(scene.time.now / 180) % 2 ? 'marche-a' : 'marche-b') : 'repos';
             const textureKey = `mole-${i}-${pose}`;
-            const size = 34 + (m.variant % 4) * 3;
+            const size = 51 + (m.variant % 4) * 4;
             if (scene.textures.exists(textureKey)) {
               moles[i].setVisible(true).setTexture(textureKey).setDisplaySize(size, size * 0.94).setPosition(m.x, m.y).setFlipX(m.team === 1);
             } else {
@@ -379,11 +379,11 @@ function createRenderer() {
             if (m.hp < hpPrev[i]) {
               const dmg = hpPrev[i] - m.hp;
               hpHitAt[i] = now;
-              const t = scene.add.text(m.x, m.y - 64, `-${dmg}`, { fontFamily: 'Arial', fontSize: '17px', fontStyle: 'bold', color: '#e0483e', stroke: '#fffdf2', strokeThickness: 4 }).setOrigin(0.5).setDepth(20);
-              scene.tweens.add({ targets: t, y: m.y - 94, alpha: 0, duration: 850, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
+              const t = scene.add.text(m.x, m.y - 96, `-${dmg}`, { fontFamily: 'Arial', fontSize: '26px', fontStyle: 'bold', color: '#e0483e', stroke: '#fffdf2', strokeThickness: 6 }).setOrigin(0.5).setDepth(20);
+              scene.tweens.add({ targets: t, y: m.y - 141, alpha: 0, duration: 850, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
             } else if (m.hp > hpPrev[i]) {
-              const t = scene.add.text(m.x, m.y - 64, `+${m.hp - hpPrev[i]}`, { fontFamily: 'Arial', fontSize: '15px', fontStyle: 'bold', color: '#3d9b4f', stroke: '#fffdf2', strokeThickness: 4 }).setOrigin(0.5).setDepth(20);
-              scene.tweens.add({ targets: t, y: m.y - 88, alpha: 0, duration: 750, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
+              const t = scene.add.text(m.x, m.y - 96, `+${m.hp - hpPrev[i]}`, { fontFamily: 'Arial', fontSize: '23px', fontStyle: 'bold', color: '#3d9b4f', stroke: '#fffdf2', strokeThickness: 6 }).setOrigin(0.5).setDepth(20);
+              scene.tweens.add({ targets: t, y: m.y - 132, alpha: 0, duration: 750, ease: 'Quad.easeOut', onComplete: () => t.destroy() });
             }
             hpPrev[i] = m.hp;
             hpShown[i] += (m.hp - hpShown[i]) * 0.18;
@@ -393,7 +393,7 @@ function createRenderer() {
             if (hpGhost[i] < m.hp || Math.abs(m.hp - hpGhost[i]) < 0.6) hpGhost[i] = m.hp;
             const sinceHit = now - hpHitAt[i];
             if (sinceHit < 140) { moles[i].x += (Math.random() - 0.5) * 4; moles[i].y += (Math.random() - 0.5) * 3; }
-            const bx = m.x - 25, by = m.y - 46, bw = 50, bh = 10;
+            const bx = m.x - 38, by = m.y - 69, bw = 76, bh = 15;
             const frac = Phaser.Math.Clamp(hpShown[i] / 100, 0, 1);
             const ghostFrac = Phaser.Math.Clamp(hpGhost[i] / 100, 0, 1);
             const lowPulse = m.hp <= 25 ? 0.65 + 0.35 * Math.sin(now / 130) : 1;
@@ -417,29 +417,29 @@ function createRenderer() {
               graphics.fillStyle(0xffd34d, 0.95);
               graphics.fillTriangle(bx + px * 4, by + py * 4, bx - px * 4, by - py * 4, bx - Math.cos(ang) * len * 0.6, by - Math.sin(ang) * len * 0.6);
             }
-            if (m.shield) { graphics.lineStyle(2, 0x4f9fe8, 1); graphics.strokeCircle(m.x, m.y, 16); }
-            if (m.mega) { graphics.fillStyle(0xff8a2b, 1); graphics.fillCircle(m.x + 13, m.y - 14, 4); }
-            if (m.boost) { graphics.fillStyle(0x3d7be0, 1); graphics.fillTriangle(m.x - 15, m.y - 18, m.x - 8, m.y - 18, m.x - 11, m.y - 24); }
-            if (m.pierce) { graphics.fillStyle(0x7fd4ff, 1); graphics.fillCircle(m.x + 13, m.y + 2, 3); }
-            if (m.bouncy) { graphics.fillStyle(0xffb84d, 1); graphics.fillCircle(m.x - 13, m.y + 2, 3); }
-            if (m.beehive) { graphics.fillStyle(0xffd34d, 1); graphics.fillCircle(m.x - 13, m.y - 6, 3); }
-            if (m.banana) { graphics.fillStyle(0xffe066, 1); graphics.fillCircle(m.x + 13, m.y - 6, 3); }
-            if (m.confetti) { graphics.fillStyle(0xef6b73, 1); graphics.fillCircle(m.x, m.y + 14, 3); }
-            if (m.rusty) { graphics.fillStyle(0xc97a45, 1); graphics.fillCircle(m.x, m.y - 19, 3); }
-            if (m.noJump) { graphics.fillStyle(0x555555, 1); graphics.fillCircle(m.x - 13, m.y - 14, 3); }
-            if (m.rooted) { graphics.fillStyle(0x8a5631, 1); graphics.fillCircle(m.x + 13, m.y - 6, 3); }
-            if (i === game.active) { graphics.lineStyle(2, color, 1); graphics.strokeCircle(m.x, m.y, 13); }
-            labels[i].setText(m.name).setPosition(m.x, m.y - 56);
+            if (m.shield) { graphics.lineStyle(3, 0x4f9fe8, 1); graphics.strokeCircle(m.x, m.y, 24); }
+            if (m.mega) { graphics.fillStyle(0xff8a2b, 1); graphics.fillCircle(m.x + 20, m.y - 21, 6); }
+            if (m.boost) { graphics.fillStyle(0x3d7be0, 1); graphics.fillTriangle(m.x - 23, m.y - 27, m.x - 12, m.y - 27, m.x - 17, m.y - 36); }
+            if (m.pierce) { graphics.fillStyle(0x7fd4ff, 1); graphics.fillCircle(m.x + 20, m.y + 3, 5); }
+            if (m.bouncy) { graphics.fillStyle(0xffb84d, 1); graphics.fillCircle(m.x - 20, m.y + 3, 5); }
+            if (m.beehive) { graphics.fillStyle(0xffd34d, 1); graphics.fillCircle(m.x - 20, m.y - 9, 5); }
+            if (m.banana) { graphics.fillStyle(0xffe066, 1); graphics.fillCircle(m.x + 20, m.y - 9, 5); }
+            if (m.confetti) { graphics.fillStyle(0xef6b73, 1); graphics.fillCircle(m.x, m.y + 21, 5); }
+            if (m.rusty) { graphics.fillStyle(0xc97a45, 1); graphics.fillCircle(m.x, m.y - 29, 5); }
+            if (m.noJump) { graphics.fillStyle(0x555555, 1); graphics.fillCircle(m.x - 20, m.y - 21, 5); }
+            if (m.rooted) { graphics.fillStyle(0x8a5631, 1); graphics.fillCircle(m.x + 20, m.y - 9, 5); }
+            if (i === game.active) { graphics.lineStyle(3, color, 1); graphics.strokeCircle(m.x, m.y, 20); }
+            labels[i].setText(m.name).setPosition(m.x, m.y - 84);
             if (i === game.active && game.phase === 'playing' && i === data.players[data.seat]?.mole) {
               const a = Number(angle.value) * Math.PI / 180;
-              graphics.lineStyle(3, 0x26392e, 1); graphics.lineBetween(m.x, m.y, m.x + Math.cos(a) * 25, m.y + Math.sin(a) * 25);
+              graphics.lineStyle(5, 0x26392e, 1); graphics.lineBetween(m.x, m.y, m.x + Math.cos(a) * 38, m.y + Math.sin(a) * 38);
             }
           });
           game.pickups.forEach((p, i) => {
             const img = pickups[i];
             const key = `pickup-${p.type}`;
             if (!img || !scene.textures.exists(key)) return;
-            img.setVisible(true).setTexture(key).setDisplaySize(34, 34)
+            img.setVisible(true).setTexture(key).setDisplaySize(51, 51)
               .setPosition(p.x, p.y + Math.sin(scene.time.now / 300 + p.id * 1.7) * 3);
           });
           for (let i = game.pickups.length; i < pickups.length; i++) pickups[i].setVisible(false);
@@ -447,7 +447,7 @@ function createRenderer() {
             const pr = game.projectile;
             const pkey = pr.pierce ? 'pickup-pierce' : pr.beehive ? 'pickup-beehive' : pr.confetti ? 'pickup-confetti' : pr.banana ? 'pickup-banana' : pr.bounces !== undefined && pr.bounces > 0 ? 'pickup-bouncy' : 'pickup-mega';
             if (scene.textures.exists(pkey)) {
-              const size = pr.mega ? 26 : 18;
+              const size = pr.mega ? 39 : 27;
               projectileImg.setVisible(true).setTexture(pkey).setDisplaySize(size, size)
                 .setTint(pr.pierce ? 0x7fd4ff : pr.bounces ? 0xffb84d : 0xffffff)
                 .setPosition(pr.x, pr.y).setRotation(pr.beehive ? Math.sin(pr.age * 14) * 0.35 : pr.age * 9);
