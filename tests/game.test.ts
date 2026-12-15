@@ -26,6 +26,7 @@ describe('partie', () => {
     explode(game, mole.x, y);
     assert.equal(solid(mole.x, y, game.holes), false);
     assert.ok(mole.hp < 100);
+    assert.equal(mole.hp, 76, 'dégâts de base ÷2 (33 à force max, ~71% ici)');
     assert.equal(game.phase, 'settling');
   });
 
