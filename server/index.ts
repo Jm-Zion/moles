@@ -83,7 +83,7 @@ class MolesRoom extends Room {
       const phase = this.game.phase;
       tick(this.game, this.direction);
       if (phase !== this.game.phase) this.direction = 0;
-      if (++this.ticks % 3 === 0 || phase !== this.game.phase) this.sendAll();
+      if (++this.ticks % 2 === 0 || phase !== this.game.phase) this.sendAll();
     }, 1000 / 30);
   }
 
