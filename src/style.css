@@ -45,3 +45,17 @@ input:focus,select:focus{border-color:#e98565}
 .marquee{grid-column:1/-1;overflow:hidden;background:#283e30;color:#ffd166;border:3px solid #283e30;border-radius:999px;padding:10px 0;transform:rotate(-1deg)}
 .marquee-track{display:inline-block;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:700;letter-spacing:.12em;animation:marquee-move 14s linear infinite}
 @keyframes marquee-move{to{transform:translateX(-50%)}}
+
+/* home poster mode: sunset panel, ticket input inside the art */
+.home{background:linear-gradient(155deg,#ffe8a3 0%,#ffd166 45%,#ff9e5e 100%);border:3px solid #283e30;border-radius:28px;box-shadow:10px 10px 0 #283e30;padding:56px 44px}
+.home .eyebrow{background:#e0483e;color:#fffdf2}
+.home .hero-copy h1{text-shadow:5px 5px 0 #ff8a2b}
+.home .hero-copy>p{color:#4a3b26;font-weight:600;max-width:430px}
+.home .primary{background:#e0483e}
+.home .primary:hover{background:#c93327}
+.home .join.ticket{position:absolute;left:50%;transform:translateX(-50%) rotate(-2deg);bottom:16px;z-index:4;width:min(88%,350px);background:#fffdf2;border:3px dashed #283e30;border-radius:16px;padding:12px 14px;box-shadow:6px 6px 0 #283e30}
+.home .join.ticket label{font-family:'Fredoka',sans-serif;font-weight:600;font-size:13px;letter-spacing:.04em;color:#283e30}
+.home .join-row{display:flex;gap:8px;margin-top:8px}
+.home .join-row input{flex:1;min-width:0}
+.home .art-label{top:80px;bottom:auto;left:24px;color:#283e30;text-shadow:1px 1px 0 #fffdf2}
+.home .sticker-boom{bottom:auto;top:155px;left:22px}

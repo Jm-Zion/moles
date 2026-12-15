@@ -205,7 +205,7 @@ describe('partie', () => {
     for (const p of game.pickups) {
       assert.ok(p.x >= 60 && p.x <= 740);
       assert.ok(Math.abs(p.y - (surface(p.x) - 16)) < 0.01);
-      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty'].includes(p.type));
+      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet'].includes(p.type));
     }
   });
 
@@ -274,5 +274,41 @@ describe('partie', () => {
     assert.ok((game.projectile?.vx ?? 0) < 0, 'tir inversé vers la gauche');
     assert.ok(Math.abs(game.projectile?.vx ?? 99) < 100, 'puissance réduite');
     assert.equal(game.moles[0].rusty, false);
+  });
+
+  it('le rucher guide le projectile vers l’ennemi', () => {
+    const game = createGame(teams);
+    game.moles[0].beehive = true;
+    assert.equal(fire(game, 0, -90, 180), true);
+    assert.equal(game.projectile?.beehive, true);
+    assert.equal(game.moles[0].beehive, false);
+    for (let i = 0; i < 12; i++) tick(game, 0);
+    assert.ok((game.projectile?.vx ?? 0) > 20, 'le tir vertical penche vers la droite (ennemi)');
+  });
+
+  it('la banane fait moitié des dégâts mais propulse plus fort', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    explode(game, mole.x, surface(mole.x) + 8, { banana: true });
+    assert.equal(mole.hp, 88);
+    assert.ok(mole.vy < 0);
+  });
+
+  it('les confettis ne font aucun dégât', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    explode(game, mole.x, surface(mole.x) + 8, { confetti: true });
+    assert.equal(mole.hp, 100);
+    assert.ok(mole.vy < 0, 'mais ça propulse quand même');
+  });
+
+  it('l’aimant attire la taupe ennemie la plus proche', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    const foe = game.moles[1];
+    foe.x = mole.x + 100; foe.y = surface(foe.x) - 10; foe.vx = 0; foe.vy = 0;
+    game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'magnet' }];
+    tick(game, 0);
+    assert.ok(foe.vx < 0, 'l’ennemi est aspiré vers le collectionneur');
   });
 });
