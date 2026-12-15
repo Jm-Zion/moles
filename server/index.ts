@@ -4,7 +4,7 @@ import { createGame, fire, jump, tick, type Game, type Team } from '../shared/ga
 
 const COLORS = ['#ef6b73', '#4f9fe8', '#ffc857', '#8bcf8b', '#c996e8', '#ff9b55'];
 const MOLE_NAMES = ['Taupe 1', 'Taupe 2', 'Taupe 3', 'Taupe 4'];
-type Player = { id: string; mole: number; ready: boolean; valid: boolean };
+type Player = { id: string; mole: number; ready: boolean; valid: boolean; variant: number };
 
 class MolesRoom extends Room {
   maxClients = 8;
@@ -47,6 +47,7 @@ class MolesRoom extends Room {
       team.name = name;
       team.color = color;
       team.moles[Math.floor(player.mole / 2)] = mole;
+      if (Number.isInteger(input.variant) && (input.variant as number) >= 0 && (input.variant as number) <= 999999999) player.variant = input.variant as number;
       player.valid = true;
       this.sendAll();
     });
@@ -58,7 +59,9 @@ class MolesRoom extends Room {
     });
     this.onMessage('start', client => {
       if (this.game || this.players[0]?.id !== client.sessionId || this.players.length < 2 || !this.players.every(p => p.ready)) return;
-      this.game = createGame(this.teams, this.players.length);
+      const variants: number[] = [];
+      for (const p of this.players) variants[p.mole] = p.variant;
+      this.game = createGame(this.teams, this.players.length, variants);
       this.lock();
       this.sendAll();
     });
@@ -88,7 +91,7 @@ class MolesRoom extends Room {
   }
 
   onJoin(client: Client) {
-    this.players.push({ id: client.sessionId, mole: this.players.length, ready: false, valid: true });
+    this.players.push({ id: client.sessionId, mole: this.players.length, ready: false, valid: true, variant: Math.floor(Math.random() * 1000000) });
     this.sendAll();
   }
 
@@ -102,7 +105,7 @@ class MolesRoom extends Room {
   sendState(client: Client) {
     client.send('snapshot', {
       seat: this.players.findIndex(p => p.id === client.sessionId),
-      teams: this.teams, players: this.players.map(({ mole, ready }) => ({ mole, ready })), game: this.game,
+      teams: this.teams, players: this.players.map(({ mole, ready, variant }) => ({ mole, ready, variant })), game: this.game,
     });
   }
 

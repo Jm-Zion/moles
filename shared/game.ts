@@ -78,7 +78,7 @@ function spawnRandomPickup(game: Game): void {
   spawnPickup(game, px, surface(px) - 16);
 }
 
-export function createGame(teams: Team[], count = 4): Game {
+export function createGame(teams: Team[], count = 4, variants?: number[]): Game {
   const n0 = Math.ceil(count / 2);
   const n1 = Math.floor(count / 2);
   const teamStart = [80, WIDTH / 2 + 80];
@@ -94,7 +94,7 @@ export function createGame(teams: Team[], count = 4): Game {
       team: t, name: teams[t].moles[k] ?? `Taupe ${i + 1}`, grounded: false,
       shield: false, mega: false, boost: false, dropped: false,
       pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
-      beehive: false, banana: false, confetti: false, variant: Math.floor(Math.random() * 1000000),
+      beehive: false, banana: false, confetti: false, variant: variants?.[i] ?? Math.floor(Math.random() * 1000000),
     });
   }
   const game: Game = {

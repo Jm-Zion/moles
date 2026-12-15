@@ -6,7 +6,7 @@ import moleSource from '../assets/Taupes.dc.html?raw';
 import moundSource from '../assets/Motte.dc.html?raw';
 import './style.css';
 
-type Snapshot = { seat: number; teams: Team[]; players: { mole: number; ready: boolean }[]; game: Game | null };
+type Snapshot = { seat: number; teams: Team[]; players: { mole: number; ready: boolean; variant?: number }[]; game: Game | null };
 const app = document.querySelector<HTMLElement>('#app')!;
 app.innerHTML = `
   <div class="shell">
@@ -15,7 +15,7 @@ app.innerHTML = `
       <div class="hero-copy"><span class="eyebrow"><span class="live-dot"></span> 100% TAUPES · 0% SAGESSE</span><h1>Creuse fort,<br>tire loin, fais<br>des <em>BOUM</em><span class="brand-dot"> !</span></h1><p>De 2 à 8 joueurs, des bazookas, des mottes explosives et de la terre partout. La meilleure équipe remporte le jardin… ou ce qu'il en reste.</p><div class="hero-buttons"><button id="create" class="primary">Créer une partie <span>↗</span></button></div></div>
       <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS… ENFIN, PRESQUE.</strong></div><div class="art-number">01 / 01</div><div class="sticker sticker-boom" aria-hidden="true">BOUM !</div><div class="sticker sticker-friends" aria-hidden="true">2–8 copains</div><div class="join ticket"><label for="room-code">TON TICKET — TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div><div class="marquee" aria-hidden="true"><div class="marquee-track">CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ </div></div>
     </section>
-    <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">CHUT… ÇA CREUSE</span><h2>Prépare tes taupes<span class="brand-dot"> !</span></h2><p>Balance le code à ta bande, choisis des noms ridicules et deviens le cauchemar du jardin.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
+    <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">CHUT… ÇA CREUSE</span><h2>Prépare tes taupes<span class="brand-dot"> !</span></h2><p>Balance le code à ta bande, choisis des noms ridicules et deviens le cauchemar du jardin.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><div id="mole-preview" class="mole-preview" aria-label="Aperçu de ta taupe"></div><button id="random-style" class="secondary wide" type="button">🎲 Style aléatoire</button><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
     <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">210</output><input id="power" type="range" min="120" max="300" value="210"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT AVEC DE LA TERRE ET DES BÊTISES.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
@@ -38,6 +38,7 @@ let renderer: Phaser.Game | null = null;
 let initialized = false;
 let noticeTimeout: ReturnType<typeof setTimeout>;
 let moving = { left: false, right: false };
+let myVariant = Math.floor(Math.random() * 1000000);
 
 function showNotice(message: string) {
   notice.textContent = message;
@@ -102,7 +103,9 @@ function renderSnapshot(data: Snapshot) {
     moleName.value = team.moles[Math.floor(me.mole / 2)];
     nameInput.disabled = colorInput.disabled = data.seat >= 2;
     $('#team-hint').textContent = data.seat < 2 ? 'Tu es capitaine : tu choisis le nom et la couleur de ton équipe.' : 'Le capitaine choisit le nom et la couleur de ton équipe.';
+    if (typeof me.variant === 'number') myVariant = me.variant;
     initialized = true;
+    renderMolePreview();
   }
   if (!data.game) {
     if (data.seat >= 2) { nameInput.value = team.name; colorInput.value = team.color; }
@@ -127,6 +130,7 @@ function renderSnapshot(data: Snapshot) {
     button('#ready').textContent = me.ready ? 'Annuler « prêt »' : 'Je suis prêt →';
     button('#start').disabled = data.seat !== 0 || data.players.length < 2 || !data.players.every(p => p.ready);
     $('#lobby-hint').textContent = data.seat === 0 ? 'Au moins deux joueurs doivent être prêts.' : "L'hôte lance la partie.";
+    renderMolePreview();
     return;
   }
   showScreen(battle);
@@ -181,6 +185,39 @@ function renderSnapshot(data: Snapshot) {
   }
 }
 
+const MOLE_DEFS = moleSource.match(/<defs>[\s\S]*?<\/defs>/)?.[0] ?? '';
+const MOLE_HATS = [
+  `<polygon points="82,8 108,62 56,62" fill="#ef6b73" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><path d="M70 34 L96 34 M75 48 L101 48" stroke="#ffd166" stroke-width="5"/><circle cx="82" cy="8" r="8" fill="#4f9fe8" stroke="#2e221d" stroke-width="3"/>`,
+  `<path d="M56 60 L56 34 L70 48 L82 28 L94 48 L108 34 L108 60 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><circle cx="82" cy="54" r="4" fill="#e0483e"/><circle cx="64" cy="56" r="3" fill="#4f9fe8"/>`,
+  `<path d="M52 62 C52 38 68 28 84 28 C100 28 112 42 112 62 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4"/><rect x="50" y="58" width="64" height="8" rx="4" fill="#2e221d"/><circle cx="104" cy="48" r="8" fill="#fff7cc" stroke="#2e221d" stroke-width="3"/>`,
+  `<g fill="#ffffff" stroke="#2e221d" stroke-width="4"><circle cx="66" cy="34" r="15"/><circle cx="84" cy="24" r="17"/><circle cx="102" cy="34" r="15"/><rect x="56" y="42" width="56" height="20" rx="6"/></g>`,
+  `<g fill="#ef95a6" stroke="#2e221d" stroke-width="3"><circle cx="52" cy="34" r="8"/><circle cx="76" cy="34" r="8"/><circle cx="64" cy="24" r="8"/><circle cx="64" cy="46" r="8"/></g><circle cx="64" cy="35" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
+  `<line x1="82" y1="58" x2="82" y2="32" stroke="#2e221d" stroke-width="5"/><ellipse cx="60" cy="26" rx="24" ry="7" fill="#4f9fe8" stroke="#2e221d" stroke-width="3" transform="rotate(-14 60 26)"/><ellipse cx="104" cy="26" rx="24" ry="7" fill="#ef6b73" stroke="#2e221d" stroke-width="3" transform="rotate(14 104 26)"/><circle cx="82" cy="30" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
+  `<path d="M84 58 C92 40 100 34 112 30" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="28" r="10" fill="#ffffff" stroke="#2e221d" stroke-width="3"/><circle cx="118" cy="28" r="4" fill="#1b1411"/>`,
+  `<path d="M58 60 L66 28 L76 50 L86 22 L96 48 L104 30 L110 60 Z" fill="#e0483e" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/>`,
+];
+const MOLE_FACES = [
+  ``,
+  `<rect x="90" y="70" width="36" height="18" rx="8" fill="#1b1411"/><line x1="90" y1="76" x2="64" y2="72" stroke="#1b1411" stroke-width="5"/>`,
+  `<circle cx="106" cy="80" r="13" fill="rgba(255,255,255,0.18)" stroke="#c9972f" stroke-width="4"/><path d="M116 90 C124 104 122 116 112 126" fill="none" stroke="#c9972f" stroke-width="3"/>`,
+  `<path d="M112 104 C122 98 134 100 142 106 C134 112 122 112 112 104 Z" fill="#8a5631" stroke="#2e221d" stroke-width="3"/>`,
+  `<polygon points="104,118 88,108 88,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><polygon points="104,118 120,108 120,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><circle cx="104" cy="118" r="5" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/>`,
+];
+const SCARF_COLORS = ['#4f9fe8', '#ef6b73', '#8bcf8b', '#ffc857'];
+function accessorySvg(seed: number): string {
+  let s = seed >>> 0 || 1;
+  const rnd = (n: number) => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s % n; };
+  const hat = MOLE_HATS[rnd(MOLE_HATS.length)];
+  const face = MOLE_FACES[rnd(MOLE_FACES.length)];
+  const scarfColor = SCARF_COLORS[rnd(SCARF_COLORS.length)];
+  const scarf = rnd(3) === 0 ? `<path d="M58 116 C76 108 96 108 110 118 L104 132 C88 124 72 124 60 130 Z" fill="${scarfColor}" stroke="#2e221d" stroke-width="3"/><polygon points="96,128 112,150 92,146" fill="${scarfColor}" stroke="#2e221d" stroke-width="3"/>` : '';
+  return hat + face + scarf;
+}
+function buildMoleSvg(defs: string, color: string, pose: string, seed: number): string {
+  const offset = pose === 'saut' ? 'translate(0,-28)' : pose === 'marche-a' ? 'translate(0,-3)' : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${color}">${defs}<g transform="${offset}"><use href="#pose-${pose}"/>${accessorySvg(seed)}</g></svg>`;
+}
+
 function createRenderer() {
   let lastHoles = -1;
   let previewGame: Game | null = null;
@@ -214,25 +251,7 @@ function createRenderer() {
         };
         for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 600, height: 304 });
         if (moleDefs) {
-          const hats = [
-            `<polygon points="82,8 108,62 56,62" fill="#ef6b73" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><path d="M70 34 L96 34 M75 48 L101 48" stroke="#ffd166" stroke-width="5"/><circle cx="82" cy="8" r="8" fill="#4f9fe8" stroke="#2e221d" stroke-width="3"/>`,
-            `<path d="M56 60 L56 34 L70 48 L82 28 L94 48 L108 34 L108 60 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/><circle cx="82" cy="54" r="4" fill="#e0483e"/><circle cx="64" cy="56" r="3" fill="#4f9fe8"/>`,
-            `<path d="M52 62 C52 38 68 28 84 28 C100 28 112 42 112 62 Z" fill="#ffd34d" stroke="#2e221d" stroke-width="4"/><rect x="50" y="58" width="64" height="8" rx="4" fill="#2e221d"/><circle cx="104" cy="48" r="8" fill="#fff7cc" stroke="#2e221d" stroke-width="3"/>`,
-            `<g fill="#ffffff" stroke="#2e221d" stroke-width="4"><circle cx="66" cy="34" r="15"/><circle cx="84" cy="24" r="17"/><circle cx="102" cy="34" r="15"/><rect x="56" y="42" width="56" height="20" rx="6"/></g>`,
-            `<g fill="#ef95a6" stroke="#2e221d" stroke-width="3"><circle cx="52" cy="34" r="8"/><circle cx="76" cy="34" r="8"/><circle cx="64" cy="24" r="8"/><circle cx="64" cy="46" r="8"/></g><circle cx="64" cy="35" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
-            `<line x1="82" y1="58" x2="82" y2="32" stroke="#2e221d" stroke-width="5"/><ellipse cx="60" cy="26" rx="24" ry="7" fill="#4f9fe8" stroke="#2e221d" stroke-width="3" transform="rotate(-14 60 26)"/><ellipse cx="104" cy="26" rx="24" ry="7" fill="#ef6b73" stroke="#2e221d" stroke-width="3" transform="rotate(14 104 26)"/><circle cx="82" cy="30" r="6" fill="#ffd34d" stroke="#2e221d" stroke-width="3"/>`,
-            `<path d="M84 58 C92 40 100 34 112 30" fill="none" stroke="#2e221d" stroke-width="4" stroke-linecap="round"/><circle cx="116" cy="28" r="10" fill="#ffffff" stroke="#2e221d" stroke-width="3"/><circle cx="118" cy="28" r="4" fill="#1b1411"/>`,
-            `<path d="M58 60 L66 28 L76 50 L86 22 L96 48 L104 30 L110 60 Z" fill="#e0483e" stroke="#2e221d" stroke-width="4" stroke-linejoin="round"/>`,
-          ];
-          const faces = [
-            ``,
-            `<rect x="90" y="70" width="36" height="18" rx="8" fill="#1b1411"/><line x1="90" y1="76" x2="64" y2="72" stroke="#1b1411" stroke-width="5"/>`,
-            `<circle cx="106" cy="80" r="13" fill="rgba(255,255,255,0.18)" stroke="#c9972f" stroke-width="4"/><path d="M116 90 C124 104 122 116 112 126" fill="none" stroke="#c9972f" stroke-width="3"/>`,
-            `<path d="M112 104 C122 98 134 100 142 106 C134 112 122 112 112 104 Z" fill="#8a5631" stroke="#2e221d" stroke-width="3"/>`,
-            `<polygon points="104,118 88,108 88,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><polygon points="104,118 120,108 120,128" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><circle cx="104" cy="118" r="5" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/>`,
-          ];
-          const scarfColors = ['#4f9fe8', '#ef6b73', '#8bcf8b', '#ffc857'];
-          const scarf = (c: string) => `<path d="M58 116 C76 108 96 108 110 118 L104 132 C88 124 72 124 60 130 Z" fill="${c}" stroke="#2e221d" stroke-width="3"/><polygon points="96,128 112,150 92,146" fill="${c}" stroke="#2e221d" stroke-width="3"/>`;
+          // accessories: accessorySvg() (module level, shared with lobby preview)
           const gameMoles = snapshot?.game?.moles ?? [];
           const count = Math.max(gameMoles.length, 8);
           for (let idx = 0; idx < count; idx++) {
@@ -240,12 +259,8 @@ function createRenderer() {
             const teamIndex = mole?.team ?? idx % 2;
             const team = snapshot?.teams[teamIndex];
             if (!team) continue;
-            let seed = (mole?.variant ?? idx * 997 + 13) >>> 0 || 1;
-            const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed % n; };
-            const accessories = hats[rnd(hats.length)] + faces[rnd(faces.length)] + (rnd(3) === 0 ? scarf(scarfColors[rnd(scarfColors.length)]) : '');
             for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko', 'visee']) {
-              const offset = pose === 'saut' ? 'translate(0,-28)' : pose === 'marche-a' ? 'translate(0,-3)' : '';
-              const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="180" height="170" viewBox="-10 0 180 170" style="color:${team.color}">${moleDefs}<g transform="${offset}"><use href="#pose-${pose}"/>${accessories}</g></svg>`;
+              const svg = buildMoleSvg(moleDefs, team.color, pose, mole?.variant ?? idx * 997 + 13);
               scene.load.svg(`mole-${idx}-${pose}`, svgUrl(svg), { width: 360, height: 340 });
             }
           }
@@ -432,8 +447,13 @@ function createRenderer() {
   });
 }
 
+function renderMolePreview() {
+  const el = document.querySelector<HTMLElement>('#mole-preview');
+  if (!el || !MOLE_DEFS) return;
+  el.innerHTML = buildMoleSvg(MOLE_DEFS, colorInput.value || '#ef6b73', 'repos', myVariant);
+}
 function sendProfile() {
-  room?.send('profile', { name: nameInput.value, color: colorInput.value, mole: moleName.value });
+  room?.send('profile', { name: nameInput.value, color: colorInput.value, mole: moleName.value, variant: myVariant });
 }
 function fireShot() { room?.send('fire', { angle: Number(angle.value), power: Number(power.value) }); }
 button('#create').onclick = () => void connect(true);
@@ -442,6 +462,8 @@ button('#leave').onclick = reset;
 button('#quit-game').onclick = reset;
 button('#return-home').onclick = reset;
 button('#ready').onclick = () => room?.send('ready');
+button('#random-style').onclick = () => { myVariant = Math.floor(Math.random() * 1000000); renderMolePreview(); sendProfile(); };
+colorInput.addEventListener('input', renderMolePreview);
 button('#start').onclick = () => room?.send('start');
 button('#fire').onclick = fireShot;
 button('#copy').onclick = async () => {

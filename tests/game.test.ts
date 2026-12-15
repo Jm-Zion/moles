@@ -129,6 +129,8 @@ describe('partie', () => {
       assert.equal(game.moles.filter(m => m.team === 1).length, Math.floor(count / 2));
       for (const mole of game.moles) assert.ok(mole.hp === 100 && mole.name.length > 0 && Number.isInteger(mole.variant) && mole.variant >= 0);
     }
+    const custom = createGame(teams, 2, [111, 222]);
+    assert.deepEqual(custom.moles.map(m => m.variant), [111, 222], 'les variantes choisies au salon sont réutilisées en jeu');
   });
 
   it('spawn des bonus sur la map et les ramasse au contact', () => {

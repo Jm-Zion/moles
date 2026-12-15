@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { Client, type Room } from 'colyseus.js';
 import type { Game, Team } from '../shared/game';
 
-type Snapshot = { seat: number; players: { mole: number; ready: boolean }[]; teams: Team[]; game: Game | null };
+type Snapshot = { seat: number; players: { mole: number; ready: boolean; variant?: number }[]; teams: Team[]; game: Game | null };
 
 function waitFor(room: Room, matches: (snapshot: Snapshot) => boolean, action?: () => void): Promise<Snapshot> {
   return new Promise((resolve, reject) => {
@@ -56,6 +56,10 @@ it('réserve chaque taupe à un joueur et exige quatre joueurs prêts', { timeou
   await assert.rejects(client.joinById(rooms[0].roomId));
   const full = await waitFor(rooms[0], state => state.players.length === 8);
   assert.deepEqual(full.players.map(player => player.mole), [0, 1, 2, 3, 4, 5, 6, 7]);
+
+  await waitFor(rooms[0], state => state.players[0].variant === 424242, () => {
+    rooms[0].send('profile', { mole: 'Taupe 1', name: 'Équipe 1', color: '#ef6b73', variant: 424242 });
+  });
 
   const unchanged = await waitFor(rooms[2], state => state.teams[0].moles[1] === 'Allié', () => {
     rooms[2].send('profile', { mole: 'Allié', name: 'Équipe volée', color: '#ffc857' });
