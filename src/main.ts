@@ -539,6 +539,11 @@ for (const field of [nameInput, colorInput, moleName]) field.addEventListener('i
 angle.addEventListener('input', () => { $('#angle-value').textContent = `${angle.value}°`; });
 power.addEventListener('input', () => { $('#power-value').textContent = power.value; });
 window.addEventListener('keydown', event => {
+  if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && snapshot?.game) {
+    event.preventDefault();
+    room?.send('move', event.key === 'ArrowUp' ? -1 : 1);
+    return;
+  }
   if (!snapshot?.game || ['INPUT', 'SELECT'].includes((event.target as HTMLElement).tagName)) return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'Enter'].includes(event.key)) event.preventDefault();
   if (event.key === 'ArrowLeft') moving.left = true;

@@ -14,14 +14,14 @@ export const MOUNDS: Mound[] = [
 export const MOUND_CENTERS = MOUNDS.map(m => m.x);
 export interface Platform { x: number; y: number; w: number; h: number }
 export const PLATFORMS: Platform[] = [
-  { x: 330, y: 340, w: 120, h: 16 },
-  { x: 540, y: 250, w: 120, h: 16 },
-  { x: 810, y: 340, w: 120, h: 16 },
+  { x: 330, y: 375, w: 120, h: 16 },
+  { x: 510, y: 295, w: 120, h: 16 },
+  { x: 810, y: 375, w: 120, h: 16 },
 ];
-export const SPRINGS = [{ x: 390 }, { x: 870 }];
+export const SPRINGS = [{ x: 255 }, { x: 760 }];
 export interface Ring { x: number; y: number; r: number }
 export const RING_DEFS: Ring[] = [
-  { x: 600, y: 315, r: 30 },
+  { x: 600, y: 350, r: 30 },
   { x: 300, y: 430, r: 30 },
 ];
 const RADIUS = 13;
@@ -283,13 +283,13 @@ function collectPickups(game: Game): void {
 
 function bounceSprings(game: Game): void {
   if (game.phase !== 'playing') return;
+  const mole = game.moles[game.active];
+  if (!mole || mole.hp <= 0 || !mole.grounded) return;
   for (const s of SPRINGS) {
     const topY = surface(s.x) - 14;
-    for (const mole of game.moles) {
-      if (mole.hp > 0 && mole.grounded && Math.abs(mole.x - s.x) < 20 && Math.abs(mole.y - topY) < 26) {
-        mole.vy = -580;
-        mole.grounded = false;
-      }
+    if (Math.abs(mole.vx) > 30 && Math.abs(mole.x - s.x) < 20 && Math.abs(mole.y - topY) < 26) {
+      mole.vy = -580;
+      mole.grounded = false;
     }
   }
 }
@@ -341,8 +341,24 @@ export function tick(game: Game, direction: number, jet = false): void {
     }
   } else if (game.phase === 'projectile' && game.projectile) {
     const p = game.projectile;
-    p.vy += (p.rabbit ? 55 : p.grapple ? 0 : 360) * DT;
+    p.vy += (p.rabbit ? 150 : p.grapple ? 0 : 360) * DT;
     if (p.rabbit && direction) p.vy += direction * 620 * DT;
+    if (p.rabbit) {
+      const foes = game.moles.filter(m => m.hp > 0 && m.team !== p.team);
+      foes.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+      const target = foes[0];
+      if (target) {
+        const speed = Math.hypot(p.vx, p.vy) || 1;
+        const cur = Math.atan2(p.vy, p.vx);
+        const want = Math.atan2(target.y - p.y, target.x - p.x);
+        let diff = want - cur;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        const na = cur + diff * 0.03;
+        p.vx = Math.cos(na) * speed;
+        p.vy = Math.sin(na) * speed;
+      }
+    }
     if (p.beehive) {
       const foes = game.moles.filter(m => m.hp > 0 && m.team !== p.team);
       foes.sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
@@ -422,7 +438,7 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
 export function jump(game: Game, actor: number): void {
   const mole = game.moles[game.active];
   if (game.phase === 'playing' && game.active === actor && mole.hp > 0 && mole.grounded && !mole.noJump && game.jumps < MAX_JUMPS) {
-    mole.vy = mole.boost ? -390 : -270;
+    mole.vy = mole.boost ? -460 : -320;
     mole.boost = false;
     mole.grounded = false;
     game.jumps++;

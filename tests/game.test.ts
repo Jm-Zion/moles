@@ -52,12 +52,12 @@ describe('partie', () => {
 
   it('adapte la trajectoire à la visée et aux obstacles', () => {
     const game = createGame(teams);
-    const standard = trajectory(game, -45, 210);
-    assert.notDeepEqual(trajectory(game, -60, 210), standard);
-    assert.notDeepEqual(trajectory(game, -45, 150), standard);
+    const standard = trajectory(game, -25, 220);
+    assert.notDeepEqual(trajectory(game, -60, 220), standard);
+    assert.notDeepEqual(trajectory(game, -25, 180), standard);
     const impact = standard.at(-1)!;
     game.holes.push({ ...impact, r: 72 });
-    assert.notDeepEqual(trajectory(game, -45, 210).at(-1), impact);
+    assert.notDeepEqual(trajectory(game, -25, 220).at(-1), impact);
   });
 
   it('change de tour après expiration et alterne les taupes', () => {
@@ -99,10 +99,10 @@ describe('partie', () => {
     for (let i = 0; i < 30; i++) tick(game, 0);
     assert.equal(game.moles[0].grounded, true);
     jump(game, 0);
-    for (let i = 0; i < 30; i++) tick(game, 0);
+    for (let i = 0; i < 40; i++) tick(game, 0);
     assert.equal(game.moles[0].grounded, true);
     jump(game, 0);
-    for (let i = 0; i < 30; i++) tick(game, 0);
+    for (let i = 0; i < 40; i++) tick(game, 0);
     assert.equal(game.moles[0].grounded, true);
     jump(game, 0);
     assert.equal(game.jumps, MAX_JUMPS);
@@ -168,7 +168,7 @@ describe('partie', () => {
     for (let i = 0; i < 30; i++) tick(game, 0);
     game.moles[0].boost = true;
     jump(game, 0);
-    assert.equal(game.moles[0].vy, -390);
+    assert.equal(game.moles[0].vy, -460);
     assert.equal(game.moles[0].boost, false);
   });
 
@@ -378,20 +378,20 @@ describe('partie', () => {
 
   it('les plateformes flottantes sont solides et on peut y atterrir', () => {
     const game = createGame(teams);
-    assert.equal(solid(390, 348, game.holes), true);
-    assert.equal(solid(390, 332, game.holes), false);
+    assert.equal(solid(390, 383, game.holes), true);
+    assert.equal(solid(390, 367, game.holes), false);
     const mole = game.moles[0];
     mole.x = 390; mole.y = 300; mole.vx = 0; mole.vy = 0;
     for (let i = 0; i < 60 && !mole.grounded; i++) tick(game, 0);
     assert.equal(mole.grounded, true);
-    assert.ok(Math.abs(mole.y - (340 - 14)) < 4, 'posé sur la plateforme à y=340');
+    assert.ok(Math.abs(mole.y - (375 - 14)) < 4, 'posé sur la plateforme à y=375');
   });
 
   it('le spring catapulte la taupe vers le ciel', () => {
     const game = createGame(teams);
     const mole = game.moles[0];
-    mole.x = 390; mole.y = surface(390) - 14; mole.vx = 0; mole.vy = 0;
-    for (let i = 0; i < 10 && mole.vy !== -580; i++) tick(game, 0);
+    mole.x = 255; mole.y = surface(255) - 14; mole.vx = 100; mole.vy = 0;
+    for (let i = 0; i < 10 && mole.vy !== -580; i++) tick(game, 1);
     assert.equal(mole.vy, -580);
   });
 
@@ -399,7 +399,7 @@ describe('partie', () => {
     const game = createGame(teams);
     const mole = game.moles[0];
     mole.hp = 60;
-    mole.x = 600; mole.y = 315; mole.vx = 400; mole.vy = 0; mole.rocket = true;
+    mole.x = 600; mole.y = 350; mole.vx = 400; mole.vy = 0; mole.rocket = true;
     tick(game, 0);
     assert.equal(game.rings.length, 1, 'un anneau consommé sur deux');
     assert.ok(mole.hp >= 85);

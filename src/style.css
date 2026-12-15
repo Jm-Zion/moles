@@ -62,3 +62,7 @@ input:focus,select:focus{border-color:#e98565}
 .mole-preview{height:150px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#bfe3f3 62%,#7a4a2b 62%);border:2px solid #283e30;border-radius:16px;overflow:hidden;margin:4px 0 10px}
 .mole-preview svg{height:142px;width:auto}
 #random-style{margin-bottom:12px}
+.screen.battle{padding-top:26px}
+.battle{position:relative;left:50%;margin-left:-50vw;width:100vw}
+.battle #game-canvas{height:min(92vh,60vw)}
+body{overflow-x:hidden}
