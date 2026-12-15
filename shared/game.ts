@@ -12,6 +12,18 @@ export const MOUNDS: Mound[] = [
   { x: 975, width: 360, rise: 72, kind: 'rock' },
 ];
 export const MOUND_CENTERS = MOUNDS.map(m => m.x);
+export interface Platform { x: number; y: number; w: number; h: number }
+export const PLATFORMS: Platform[] = [
+  { x: 330, y: 340, w: 120, h: 16 },
+  { x: 540, y: 250, w: 120, h: 16 },
+  { x: 810, y: 340, w: 120, h: 16 },
+];
+export const SPRINGS = [{ x: 390 }, { x: 870 }];
+export interface Ring { x: number; y: number; r: number }
+export const RING_DEFS: Ring[] = [
+  { x: 600, y: 315, r: 30 },
+  { x: 300, y: 430, r: 30 },
+];
 const RADIUS = 13;
 const DT = 1 / 30;
 
@@ -30,8 +42,8 @@ export interface Team {
   moles: string[];
 }
 export interface Hole { x: number; y: number; r: number }
-export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet' | 'rocket' | 'holy' | 'rabbit' | 'grapple';
-export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple'];
+export type PickupType = 'shield' | 'heal' | 'mega' | 'boost' | 'pierce' | 'bouncy' | 'root' | 'shackle' | 'rusty' | 'beehive' | 'banana' | 'confetti' | 'magnet' | 'rocket' | 'holy' | 'rabbit' | 'grapple' | 'jetpack';
+export const PICKUP_TYPES: PickupType[] = ['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple', 'jetpack'];
 export interface Pickup { id: number; x: number; y: number; type: PickupType }
 export interface Mole {
   x: number; y: number; vx: number; vy: number;
@@ -40,13 +52,14 @@ export interface Mole {
   pierce: boolean; bouncy: boolean; rooted: boolean; noJump: boolean; rusty: boolean;
   beehive: boolean; banana: boolean; confetti: boolean; variant: number; rocket: boolean;
   holy: boolean; rabbit: boolean; grapple: boolean; swing: boolean;
+  jetpack: boolean; jetFuel: number;
 }
 export interface Projectile { x: number; y: number; vx: number; vy: number; age: number; mega?: boolean; pierce?: boolean; bounces?: number; beehive?: boolean; banana?: boolean; confetti?: boolean; team?: number; holy?: boolean; rabbit?: boolean; grapple?: boolean; shooter?: number }
 export interface Game {
   moles: Mole[]; holes: Hole[]; active: number; seconds: number;
   phase: 'playing' | 'projectile' | 'settling' | 'finished';
   projectile: Projectile | null; winner: number | null; settle: number;
-  moves: number[]; jumps: number; moveLeft: number; pickups: Pickup[]; nextPickupId: number;
+  moves: number[]; jumps: number; moveLeft: number; pickups: Pickup[]; nextPickupId: number; rings: Ring[];
 }
 
 export function surface(x: number): number {
@@ -54,6 +67,7 @@ export function surface(x: number): number {
 }
 
 export function solid(x: number, y: number, holes: Hole[]): boolean {
+  if (PLATFORMS.some(p => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h)) return true;
   if (x < 0 || x >= WIDTH || y < surface(x) || y >= WATER) return false;
   return !holes.some(h => (x - h.x) ** 2 + (y - h.y) ** 2 < h.r ** 2);
 }
@@ -96,13 +110,13 @@ export function createGame(teams: Team[], count = 4, variants?: number[]): Game 
       shield: false, mega: false, boost: false, dropped: false,
       pierce: false, bouncy: false, rooted: false, noJump: false, rusty: false,
       beehive: false, banana: false, confetti: false, variant: variants?.[i] ?? Math.floor(Math.random() * 1000000), rocket: false,
-      holy: false, rabbit: false, grapple: false, swing: false,
+      holy: false, rabbit: false, grapple: false, swing: false, jetpack: false, jetFuel: 0,
     });
   }
   const game: Game = {
     moles, holes: [], active: 0, seconds: TURN_SECONDS, phase: 'playing',
     projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0, moveLeft: MOVE_BUDGET,
-    pickups: [], nextPickupId: 0,
+    pickups: [], nextPickupId: 0, rings: RING_DEFS.map(r => ({ ...r })),
   };
   for (let i = 0; i < 3; i++) spawnRandomPickup(game);
   return game;
@@ -240,6 +254,7 @@ function collectPickups(game: Game): void {
     else if (p.type === 'holy') mole.holy = true;
     else if (p.type === 'rabbit') mole.rabbit = true;
     else if (p.type === 'grapple') mole.grapple = true;
+    else if (p.type === 'jetpack') { mole.jetpack = true; mole.jetFuel = 2.5; }
     else if (p.type === 'rocket') {
       const dir = mole.x < WIDTH / 2 ? 1 : -1;
       mole.vx = dir * 645;
@@ -266,6 +281,31 @@ function collectPickups(game: Game): void {
   }
 }
 
+function bounceSprings(game: Game): void {
+  if (game.phase !== 'playing') return;
+  for (const s of SPRINGS) {
+    const topY = surface(s.x) - 14;
+    for (const mole of game.moles) {
+      if (mole.hp > 0 && mole.grounded && Math.abs(mole.x - s.x) < 20 && Math.abs(mole.y - topY) < 26) {
+        mole.vy = -580;
+        mole.grounded = false;
+      }
+    }
+  }
+}
+
+function collectRings(game: Game): void {
+  for (let i = game.rings.length - 1; i >= 0; i--) {
+    const r = game.rings[i];
+    const mole = game.moles.find(m => m.hp > 0 && Math.hypot(m.vx, m.vy) > 240 && Math.hypot(m.x - r.x, m.y - r.y) < r.r);
+    if (!mole) continue;
+    mole.hp = Math.min(100, mole.hp + 25);
+    mole.vx *= 1.35;
+    mole.vy *= 1.35;
+    game.rings.splice(i, 1);
+  }
+}
+
 function dropDeadPickups(game: Game): void {
   for (const mole of game.moles) {
     if (mole.hp > 0 || mole.dropped) continue;
@@ -274,14 +314,21 @@ function dropDeadPickups(game: Game): void {
   }
 }
 
-export function tick(game: Game, direction: number): void {
+export function tick(game: Game, direction: number, jet = false): void {
   if (game.phase === 'finished') return;
   const active = game.moles[game.active];
   const prevX = active.x;
+  if (game.phase === 'playing' && active.hp > 0 && active.jetpack && jet && active.jetFuel > 0) {
+    active.vy = Math.max(active.vy - 950 * DT, -280);
+    active.jetFuel -= DT;
+    if (active.jetFuel <= 0) active.jetpack = false;
+  }
   if (game.phase === 'playing' && active.hp > 0 && !active.rocket && !active.swing) {
     active.vx = game.moveLeft > 0 ? Math.max(-1, Math.min(1, direction)) * 128 : 0;
   }
   for (const mole of game.moles) moveMole(mole, game);
+  bounceSprings(game);
+  collectRings(game);
   for (const mole of game.moles) if ((mole.rocket || mole.swing) && mole.grounded) { mole.rocket = false; mole.swing = false; }
   if (game.phase === 'playing') game.moveLeft = Math.max(0, game.moveLeft - Math.abs(active.x - prevX));
   collectPickups(game);
@@ -360,7 +407,7 @@ export function trajectory(game: Game, angle: number, power: number): { x: numbe
   if (game.phase !== 'playing') return [];
   const preview: Game = {
     ...game, moles: game.moles.map(mole => ({ ...mole })),
-    holes: [...game.holes], moves: [...game.moves], pickups: game.pickups.map(p => ({ ...p })), projectile: null,
+    holes: [...game.holes], moves: [...game.moves], pickups: game.pickups.map(p => ({ ...p })), rings: game.rings.map(r => ({ ...r })), projectile: null,
   };
   if (!fire(preview, preview.active, angle, power)) return [];
   const points: { x: number; y: number }[] = [];

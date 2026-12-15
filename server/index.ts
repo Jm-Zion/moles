@@ -15,6 +15,7 @@ class MolesRoom extends Room {
   ];
   game: Game | null = null;
   direction = 0;
+  jetHeld = false;
   ticks = 0;
 
   onCreate() {
@@ -75,6 +76,11 @@ class MolesRoom extends Room {
       if (this.game.phase !== 'playing' || this.game.active !== player.mole) return;
       if (value === -1 || value === 0 || value === 1) this.direction = value;
     });
+    this.onMessage('jet', (client, value: unknown) => {
+      if (value === 0) { this.jetHeld = false; return; }
+      const player = this.players.find(p => p.id === client.sessionId);
+      if (this.game && this.game.phase === 'playing' && player && this.game.active === player.mole) this.jetHeld = value === 1;
+    });
     this.onMessage('jump', client => {
       if (this.game) jump(this.game, this.players.find(p => p.id === client.sessionId)?.mole ?? -1);
     });
@@ -89,8 +95,8 @@ class MolesRoom extends Room {
     this.setSimulationInterval(() => {
       if (!this.game || this.game.phase === 'finished') return;
       const phase = this.game.phase;
-      tick(this.game, this.direction);
-      if (phase !== this.game.phase) this.direction = 0;
+      tick(this.game, this.direction, this.jetHeld);
+      if (phase !== this.game.phase) { this.direction = 0; this.jetHeld = false; }
       if (++this.ticks % 2 === 0 || phase !== this.game.phase) this.sendAll();
     }, 1000 / 30);
   }

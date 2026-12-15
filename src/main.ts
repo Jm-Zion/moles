@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Client, type Room } from 'colyseus.js';
-import { HEIGHT, MOUNDS, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
+import { HEIGHT, MOUNDS, PLATFORMS, SPRINGS, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
 import backgroundSource from '../assets/Fond.dc.html?raw';
 import moleSource from '../assets/Taupes.dc.html?raw';
 import moundSource from '../assets/Motte.dc.html?raw';
@@ -16,7 +16,7 @@ app.innerHTML = `
       <div class="hero-art" aria-hidden="true"><div class="art-sun"></div><div class="art-cloud cloud-one"></div><div class="art-cloud cloud-two"></div><div class="art-hill hill-back"></div><div class="art-hill hill-front"></div><div class="art-mole mole-one"><i></i><b>••</b></div><div class="art-mole mole-two"><i></i><b>••</b></div><div class="art-burst">✦</div><div class="art-label">LE TERRAIN EST<br><strong>À VOUS… ENFIN, PRESQUE.</strong></div><div class="art-number">01 / 01</div><div class="sticker sticker-boom" aria-hidden="true">BOUM !</div><div class="sticker sticker-friends" aria-hidden="true">2–8 copains</div><div class="join ticket"><label for="room-code">TON TICKET — TU AS UN CODE ?</label><div class="join-row"><input id="room-code" maxlength="32" placeholder="Code du salon" autocomplete="off"><button id="join" class="secondary">Rejoindre →</button></div></div></div><div class="marquee" aria-hidden="true"><div class="marquee-track">CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ CREUSE ✹ TIRE ✹ BOUM ✹ SAUTE ✹ RAMASSE ✹ </div></div>
     </section>
     <section id="lobby" class="screen lobby" hidden><div class="section-head"><div><span class="eyebrow">CHUT… ÇA CREUSE</span><h2>Prépare tes taupes<span class="brand-dot"> !</span></h2><p>Balance le code à ta bande, choisis des noms ridicules et deviens le cauchemar du jardin.</p></div><button id="leave" class="text-button">← Quitter</button></div><div class="lobby-grid"><div class="panel team-panel"><div class="panel-title"><span>01 / TON ÉQUIPE</span><span class="small-badge">PERSONNALISATION</span></div><label>Nom de l'équipe<input id="team-name" maxlength="20" required></label><label>Couleur<select id="team-color"><option value="#ef6b73">Corail</option><option value="#4f9fe8">Bleu</option><option value="#ffc857">Jaune</option><option value="#8bcf8b">Vert</option><option value="#c996e8">Violet</option><option value="#ff9b55">Orange</option></select></label><p id="team-hint" class="hint"></p><label>Nom de ta taupe<input id="mole-name" maxlength="16" required></label><div id="mole-preview" class="mole-preview" aria-label="Aperçu de ta taupe"></div><button id="random-style" class="secondary wide" type="button">🎲 Style aléatoire</button><button id="ready" class="primary wide">Je suis prêt →</button></div><div class="lobby-side"><div class="code-card"><span>CODE DU SALON</span><div><strong id="display-code"></strong><button id="copy" class="copy-button" aria-label="Copier le code">COPIER ↗</button></div><p>Envoie ce code aux autres joueurs.</p></div><div class="panel players-panel"><div class="panel-title"><span>02 / JOUEURS</span><span id="player-count" class="small-badge"></span></div><div id="players"></div><button id="start" class="primary wide" disabled>Lancer la partie ↗</button><p id="lobby-hint" class="hint"></p></div></div></div></section>
-    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser &nbsp; · &nbsp; ↑↓ piloter le lapin</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">315</output><input id="power" type="range" min="180" max="450" value="315"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
+    <section id="battle" class="screen battle" hidden><div class="battle-head"><div><span class="eyebrow">QUE LA PLUS MALINE TAUPE GAGNE</span><h2>C'est l'heure du BOUM<span class="brand-dot"> !</span></h2></div><button id="quit-game" class="text-button">← Quitter la partie</button></div><div class="game-bar"><div><span class="bar-label">TOUR DE</span><strong id="turn-label"></strong></div><div class="timer"><span class="bar-label">TEMPS RESTANT</span><strong id="timer"></strong></div><div id="my-effects" class="my-effects" aria-label="Tes bonus et malus"></div><div id="turn-status" class="turn-status"></div></div><div id="game-canvas"></div><div class="controls"><div class="control-copy"><strong>À TOI DE JOUER</strong><span>← → déplacer &nbsp; · &nbsp; Espace sauter &nbsp; · &nbsp; Entrée tirer &nbsp; · &nbsp; Marche sur un bonus pour le ramasser &nbsp; · &nbsp; ↑↓ piloter le lapin &nbsp; · &nbsp; Espace maintenu = jetpack</span></div><label>Angle <output id="angle-value">−45°</output><input id="angle" type="range" min="-180" max="0" value="-45"></label><label>Puissance <output id="power-value">315</output><input id="power" type="range" min="180" max="450" value="315"></label><button id="fire" class="primary">Tirer ↗</button></div><div id="result" class="result" hidden><h2 id="result-text"></h2><p>Bien joué ! Relance une partie pour une revanche.</p><button id="return-home" class="primary">Retour à l'accueil →</button></div></section>
     <div id="notice" class="notice" role="status" hidden></div><footer><span>MOLES © 2026</span><span>FAIT AVEC DE LA TERRE ET DES BÊTISES.</span><span>VERSION EXPÉRIMENTALE</span></footer>
   </div>`;
 
@@ -155,6 +155,7 @@ function renderSnapshot(data: Snapshot) {
       [mine.holy, '✝ Sainte Grenade', false],
       [mine.rabbit, '🐰 Super Lapin', false],
       [mine.grapple, '🪝 Grapin', false],
+      [mine.jetpack, '🎒 Jetpack (Espace)', false],
       [mine.rooted, '🌿 Racines : bloqué !', true],
       [mine.noJump, '⛓ Pas de saut !', true],
       [mine.rusty, '🔧 Rouillé : visée inversée', true],
@@ -286,6 +287,7 @@ function createRenderer() {
           holy: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#e0a92e"/></linearGradient></defs><ellipse cx="60" cy="112" rx="34" ry="6" fill="#2e221d" opacity="0.18"/><ellipse cx="60" cy="13" rx="29" ry="8" fill="none" stroke="#2e221d" stroke-width="9" transform="rotate(-8 60 13)"/><ellipse cx="60" cy="13" rx="29" ry="8" fill="none" stroke="#ffd34d" stroke-width="5" transform="rotate(-8 60 13)"/><circle cx="90" cy="32" r="10" fill="none" stroke="#2e221d" stroke-width="7"/><circle cx="90" cy="32" r="10" fill="none" stroke="#c9972f" stroke-width="3.5"/><rect x="46" y="26" width="28" height="17" rx="4" fill="#8a6d2f" stroke="#2e221d" stroke-width="4"/><ellipse cx="60" cy="76" rx="33" ry="40" fill="url(#g)" stroke="#2e221d" stroke-width="5"/><path d="M43 46 C51 66 51 88 43 106 M77 46 C69 66 69 88 77 106 M60 38 V114" fill="none" stroke="#b8862e" stroke-width="4"/><rect x="53" y="54" width="14" height="42" rx="5" fill="#fffdf2" stroke="#2e221d" stroke-width="3"/><rect x="39" y="68" width="42" height="14" rx="5" fill="#fffdf2" stroke="#2e221d" stroke-width="3"/><polygon points="18,30 20,36 26,38 20,40 18,46 16,40 10,38 16,36" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/><polygon points="102,86 104,91 109,93 104,95 102,100 100,95 95,93 100,91" fill="#ffffff" stroke="#2e221d" stroke-width="2"/></svg>`,
           rabbit: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8dcc8"/></linearGradient></defs><ellipse cx="60" cy="110" rx="40" ry="7" fill="#2e221d" opacity="0.18"/><ellipse cx="40" cy="40" rx="11" ry="30" fill="#fffdf2" stroke="#2e221d" stroke-width="4" transform="rotate(52 40 40)"/><ellipse cx="40" cy="40" rx="5" ry="20" fill="#f6a8bd" transform="rotate(52 40 40)"/><ellipse cx="56" cy="32" rx="11" ry="30" fill="#fffdf2" stroke="#2e221d" stroke-width="4" transform="rotate(38 56 32)"/><ellipse cx="56" cy="32" rx="5" ry="20" fill="#f6a8bd" transform="rotate(38 56 32)"/><path d="M20 58 C10 60 4 66 2 74 C10 76 18 74 24 70 Z" fill="#ff8a2b" stroke="#2e221d" stroke-width="3" stroke-linejoin="round"/><path d="M22 62 C15 64 11 68 9 73 C14 74 19 72 23 69 Z" fill="#ffd34d"/><rect x="22" y="38" width="27" height="23" rx="7" fill="#9aa4ae" stroke="#2e221d" stroke-width="4" transform="rotate(-8 35 49)"/><polygon points="26,58 38,68 24,74" fill="#37505c" stroke="#2e221d" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="72" r="9" fill="#fffdf2" stroke="#2e221d" stroke-width="3"/><ellipse cx="62" cy="68" rx="38" ry="25" fill="url(#g)" stroke="#2e221d" stroke-width="5" transform="rotate(-6 62 68)"/><circle cx="96" cy="60" r="19" fill="url(#g)" stroke="#2e221d" stroke-width="5"/><circle cx="100" cy="56" r="3.5" fill="#2e221d"/><path d="M93 47 L107 51" stroke="#2e221d" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="113" cy="64" rx="5" ry="4" fill="#ef6b73" stroke="#2e221d" stroke-width="2"/><rect x="103" y="70" width="10" height="9" rx="2" fill="#ffffff" stroke="#2e221d" stroke-width="2"/><ellipse cx="86" cy="87" rx="11" ry="6" fill="#fffdf2" stroke="#2e221d" stroke-width="3" transform="rotate(-18 86 87)"/><ellipse cx="36" cy="88" rx="15" ry="7" fill="#fffdf2" stroke="#2e221d" stroke-width="3" transform="rotate(-12 36 88)"/></svg>`,
           grapple: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="38" ry="6" fill="#2e221d" opacity="0.18"/><path d="M8 12 C28 28 44 32 58 36" fill="none" stroke="#2e221d" stroke-width="10" stroke-linecap="round"/><path d="M8 12 C28 28 44 32 58 36" fill="none" stroke="#a9743f" stroke-width="5" stroke-linecap="round" stroke-dasharray="8 6"/><path d="M58 30 V68 M58 68 C58 94 76 108 94 100 C106 95 110 82 102 72" fill="none" stroke="#2e221d" stroke-width="12" stroke-linecap="round"/><path d="M58 30 V68 M58 68 C58 94 76 108 94 100 C106 95 110 82 102 72" fill="none" stroke="#aab6c2" stroke-width="6" stroke-linecap="round"/><rect x="40" y="22" width="36" height="11" rx="5" fill="#37505c" stroke="#2e221d" stroke-width="3"/><rect x="50" y="42" width="16" height="7" rx="3" fill="#e0483e" stroke="#2e221d" stroke-width="2"/><rect x="50" y="56" width="16" height="7" rx="3" fill="#e0483e" stroke="#2e221d" stroke-width="2"/><polygon points="100,58 116,74 92,80" fill="#2e221d" stroke="#2e221d" stroke-width="2" stroke-linejoin="round"/></svg>`,
+          jetpack: `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8edf2"/><stop offset="1" stop-color="#9aa4ae"/></linearGradient></defs><ellipse cx="60" cy="112" rx="36" ry="6" fill="#2e221d" opacity="0.18"/><rect x="34" y="30" width="52" height="56" rx="12" fill="#37505c" stroke="#2e221d" stroke-width="5"/><rect x="40" y="16" width="17" height="54" rx="8" fill="url(#g)" stroke="#2e221d" stroke-width="4"/><rect x="63" y="16" width="17" height="54" rx="8" fill="url(#g)" stroke="#2e221d" stroke-width="4"/><rect x="40" y="16" width="17" height="12" rx="5" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><rect x="63" y="16" width="17" height="12" rx="5" fill="#e0483e" stroke="#2e221d" stroke-width="3"/><polygon points="42,70 55,70 48,84" fill="#2b3d47" stroke="#2e221d" stroke-width="3" stroke-linejoin="round"/><polygon points="65,70 78,70 72,84" fill="#2b3d47" stroke="#2e221d" stroke-width="3" stroke-linejoin="round"/><path d="M42 84 C44 96 48 104 48 112 C52 104 54 96 54 84 Z" fill="#ff8a2b" stroke="#2e221d" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 84 C68 96 72 104 72 112 C76 104 78 96 78 84 Z" fill="#ff8a2b" stroke="#2e221d" stroke-width="2.5" stroke-linejoin="round"/><path d="M46 88 C47 95 48 99 48 104 C50 99 51 95 52 88 Z" fill="#ffd34d"/><path d="M70 88 C71 95 72 99 72 104 C74 99 75 95 76 88 Z" fill="#ffd34d"/><circle cx="60" cy="54" r="10" fill="#fffdf2" stroke="#2e221d" stroke-width="3"/><path d="M60 54 L65 48" stroke="#e0483e" stroke-width="3" stroke-linecap="round"/><path d="M28 44 C20 58 20 72 28 84 M92 44 C100 58 100 72 92 84" fill="none" stroke="#2e221d" stroke-width="5" stroke-linecap="round"/></svg>`,
         };
         for (const [type, svg] of Object.entries(pickupSprites)) scene.load.svg(`pickup-${type}`, svgUrl(svg), { width: 240, height: 240 });
       },
@@ -300,8 +302,28 @@ function createRenderer() {
         context.scale(2, 2);
         const texture = scene.textures.addCanvas('terrain', canvas)!;
         scene.add.image(0, 0, 'terrain').setOrigin(0).setDisplaySize(WIDTH, HEIGHT);
+        const platG = scene.add.graphics().setDepth(2);
+        const balloonColors = [0xe0483e, 0xffb703, 0x4f9fe8];
+        PLATFORMS.forEach((p, pi) => {
+          const bc = balloonColors[pi % balloonColors.length];
+          platG.lineStyle(3, 0x8a5631, 1);
+          platG.lineBetween(p.x + 12, p.y, p.x + 4, p.y - 44);
+          platG.lineBetween(p.x + p.w - 12, p.y, p.x + p.w - 4, p.y - 44);
+          platG.fillStyle(bc, 1); platG.fillEllipse(p.x + 4, p.y - 60, 34, 42);
+          platG.lineStyle(3, 0x2e221d, 1); platG.strokeEllipse(p.x + 4, p.y - 60, 34, 42);
+          platG.fillStyle(bc, 1); platG.fillEllipse(p.x + p.w - 4, p.y - 52, 30, 38);
+          platG.strokeEllipse(p.x + p.w - 4, p.y - 52, 30, 38);
+          platG.fillStyle(0xffffff, 0.5); platG.fillEllipse(p.x - 4, p.y - 68, 10, 14);
+          platG.fillStyle(0x2e221d, 1); platG.fillRoundedRect(p.x - 3, p.y - 3, p.w + 6, p.h + 6, 8);
+          platG.fillStyle(0xb07a45, 1); platG.fillRoundedRect(p.x, p.y, p.w, p.h, 6);
+          platG.fillStyle(0xffffff, 0.22); platG.fillRoundedRect(p.x, p.y, p.w, 5, 3);
+          platG.lineStyle(2, 0x2e221d, 0.4);
+          for (let kx = 1; kx < 4; kx++) platG.lineBetween(p.x + (p.w * kx) / 4, p.y + 2, p.x + (p.w * kx) / 4, p.y + p.h - 2);
+          platG.fillStyle(0x2e221d, 1);
+          for (const nx of [8, p.w - 8]) { platG.fillCircle(p.x + nx, p.y + p.h / 2, 2.5); }
+        });
         const graphics = scene.add.graphics();
-        const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(36, 34).setOrigin(0.5, 0.76));
+        const moles = Array.from({ length: 8 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(54, 51).setOrigin(0.5, 0.76).setDepth(4));
         const labels = Array.from({ length: 8 }, () => scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: '18px', fontStyle: 'bold', color: '#22332f', backgroundColor: '#fff9e9', padding: { x: 6, y: 3 }, resolution: 2 }).setOrigin(0.5));
         const pickups = Array.from({ length: 16 }, () => scene.add.image(0, 0, '__MISSING').setDisplaySize(51, 51).setDepth(5));
         const projectileImg = scene.add.image(0, 0, 'pickup-mega').setDisplaySize(27, 27).setDepth(6).setVisible(false);
@@ -449,6 +471,29 @@ function createRenderer() {
               .setPosition(p.x, p.y + Math.sin(scene.time.now / 300 + p.id * 1.7) * 3);
           });
           for (let i = game.pickups.length; i < pickups.length; i++) pickups[i].setVisible(false);
+          for (const s of SPRINGS) {
+            const sy = surface(s.x) - 16 + Math.sin(scene.time.now / 220 + s.x) * 1.5;
+            const gy = surface(s.x) + 4;
+            graphics.lineStyle(5, 0x2e221d, 1);
+            graphics.beginPath();
+            graphics.moveTo(s.x - 16, gy);
+            for (let k = 1; k <= 5; k++) graphics.lineTo(s.x + (k % 2 ? 14 : -14), gy - ((gy - sy) * k) / 5);
+            graphics.lineTo(s.x, sy + 8);
+            graphics.strokePath();
+            graphics.fillStyle(0xe0483e, 1); graphics.fillRoundedRect(s.x - 26, sy - 6, 52, 14, 7);
+            graphics.lineStyle(3, 0x2e221d, 1); graphics.strokeRoundedRect(s.x - 26, sy - 6, 52, 14, 7);
+            graphics.fillStyle(0xffffff, 0.5); graphics.fillRoundedRect(s.x - 20, sy - 4, 40, 4, 2);
+          }
+          for (const r of game.rings) {
+            const rr = r.r + Math.sin(scene.time.now / 300 + r.x) * 2;
+            graphics.lineStyle(7, 0x2e221d, 1); graphics.strokeCircle(r.x, r.y, rr);
+            graphics.lineStyle(5, 0xffd34d, 1); graphics.strokeCircle(r.x, r.y, rr);
+            graphics.fillStyle(0xfff3b0, 1);
+            for (let k = 0; k < 3; k++) {
+              const a = scene.time.now / 500 + k * 2.1 + r.x;
+              graphics.fillCircle(r.x + Math.cos(a) * rr, r.y + Math.sin(a) * rr, 4);
+            }
+          }
           if (game.projectile) {
             const pr = game.projectile;
             const pkey = pr.grapple ? 'pickup-grapple' : pr.rabbit ? 'pickup-rabbit' : pr.holy ? 'pickup-holy' : pr.pierce ? 'pickup-pierce' : pr.beehive ? 'pickup-beehive' : pr.confetti ? 'pickup-confetti' : pr.banana ? 'pickup-banana' : pr.bounces !== undefined && pr.bounces > 0 ? 'pickup-bouncy' : 'pickup-mega';
@@ -502,6 +547,7 @@ window.addEventListener('keydown', event => {
   if (event.key === 'ArrowUp') room?.send('move', -1);
   if (event.key === 'ArrowDown') room?.send('move', 1);
   if (!event.repeat && event.key === ' ') room?.send('jump');
+  if (event.key === ' ') room?.send('jet', 1);
   if (!event.repeat && event.key === 'Enter') fireShot();
 });
 window.addEventListener('keyup', event => {
@@ -509,5 +555,6 @@ window.addEventListener('keyup', event => {
   if (event.key === 'ArrowRight') moving.right = false;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') room?.send('move', Number(moving.right) - Number(moving.left));
   if (event.key === 'ArrowUp' || event.key === 'ArrowDown') room?.send('move', 0);
+  if (event.key === ' ') room?.send('jet', 0);
 });
-window.addEventListener('blur', () => { moving = { left: false, right: false }; room?.send('move', 0); });
+window.addEventListener('blur', () => { moving = { left: false, right: false }; room?.send('move', 0); room?.send('jet', 0); });

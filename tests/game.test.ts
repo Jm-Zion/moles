@@ -207,7 +207,7 @@ describe('partie', () => {
     for (const p of game.pickups) {
       assert.ok(p.x >= 60 && p.x <= 1140);
       assert.ok(Math.abs(p.y - (surface(p.x) - 24)) < 0.01);
-      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple'].includes(p.type));
+      assert.ok(['shield', 'heal', 'mega', 'boost', 'pierce', 'bouncy', 'root', 'shackle', 'rusty', 'beehive', 'banana', 'confetti', 'magnet', 'rocket', 'holy', 'rabbit', 'grapple', 'jetpack'].includes(p.type));
     }
   });
 
@@ -374,5 +374,49 @@ describe('partie', () => {
       if (mole.swing && Math.hypot(mole.vx, mole.vy) > 400) { hooked = true; break; }
     }
     assert.ok(hooked, 'la taupe est tractée à 620px/s vers l’impact');
+  });
+
+  it('les plateformes flottantes sont solides et on peut y atterrir', () => {
+    const game = createGame(teams);
+    assert.equal(solid(390, 348, game.holes), true);
+    assert.equal(solid(390, 332, game.holes), false);
+    const mole = game.moles[0];
+    mole.x = 390; mole.y = 300; mole.vx = 0; mole.vy = 0;
+    for (let i = 0; i < 60 && !mole.grounded; i++) tick(game, 0);
+    assert.equal(mole.grounded, true);
+    assert.ok(Math.abs(mole.y - (340 - 14)) < 4, 'posé sur la plateforme à y=340');
+  });
+
+  it('le spring catapulte la taupe vers le ciel', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    mole.x = 390; mole.y = surface(390) - 14; mole.vx = 0; mole.vy = 0;
+    for (let i = 0; i < 10 && mole.vy !== -580; i++) tick(game, 0);
+    assert.equal(mole.vy, -580);
+  });
+
+  it('traverser un anneau en vol soigne et booste', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    mole.hp = 60;
+    mole.x = 600; mole.y = 315; mole.vx = 400; mole.vy = 0; mole.rocket = true;
+    tick(game, 0);
+    assert.equal(game.rings.length, 1, 'un anneau consommé sur deux');
+    assert.ok(mole.hp >= 85);
+  });
+
+  it('le jetpack pousse vers le haut tant qu’il a du carburant', () => {
+    const game = createGame(teams);
+    const mole = game.moles[0];
+    game.pickups = [{ id: 99, x: mole.x, y: mole.y, type: 'jetpack' }];
+    tick(game, 0);
+    assert.equal(mole.jetpack, true);
+    assert.equal(mole.jetFuel, 2.5);
+    mole.vy = 0;
+    for (let i = 0; i < 10; i++) tick(game, 0, true);
+    assert.ok(mole.vy < -60, 'poussée nette vers le haut');
+    assert.ok(mole.jetFuel < 2.5);
+    for (let i = 0; i < 200 && mole.jetpack; i++) tick(game, 0, true);
+    assert.equal(mole.jetpack, false);
   });
 });
