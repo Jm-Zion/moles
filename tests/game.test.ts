@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, it } from 'node:test';
-import { createGame, explode, fire, jump, MAX_JUMPS, MOUND_CENTERS, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
+import { createGame, explode, fire, jump, MAX_JUMPS, MOUNDS, MOVE_BUDGET, solid, surface, tick, trajectory, WATER, type Team } from '../shared/game';
 
 const teams: Team[] = [
   { name: 'A', color: '#ef6b73', moles: ['A1', 'A2'] },
@@ -111,7 +111,7 @@ describe('partie', () => {
 
   it('rend les mottes de terre solides et destructibles', () => {
     const game = createGame(teams);
-    const cx = MOUND_CENTERS[0];
+    const cx = MOUNDS[0].x;
     const moundTop = surface(cx);
     const baseTop = 310;
     assert.ok(moundTop < baseTop, 'la motte surélève la surface');
@@ -176,7 +176,36 @@ describe('partie', () => {
     mole.hp = 1;
     explode(game, mole.x, surface(mole.x) + 8);
     assert.equal(mole.hp, 0);
+    for (let i = 0; i < 5; i++) tick(game, 0);
+    assert.ok(game.pickups.some(p => p.id >= 3 && Math.abs(p.x - mole.x) < 2), 'drop avec nouvel id à la position de la taupe');
+  });
+
+  it('limite le déplacement par tour même touche maintenue', () => {
+    const game = createGame(teams);
     for (let i = 0; i < 30; i++) tick(game, 0);
-    assert.ok(game.pickups.some(p => p.type === 'boost'), 'premier drop = boost (rotation)');
+    assert.equal(game.moveLeft, MOVE_BUDGET);
+    game.moveLeft = 1;
+    for (let i = 0; i < 10; i++) tick(game, 1);
+    assert.equal(game.moveLeft, 0);
+    assert.equal(game.moles[game.active].vx, 0);
+    game.seconds = 0.01;
+    for (let i = 0; i < 190; i++) tick(game, 0);
+    assert.equal(game.moveLeft, MOVE_BUDGET, 'budget réinitialisé au tour suivant');
+  });
+
+  it('plusieurs types de mottes avec des profils différents', () => {
+    assert.deepEqual(MOUNDS.map(m => m.kind), ['dirt', 'grass', 'rock']);
+    assert.ok(MOUNDS[2].rise > MOUNDS[1].rise, 'le rocher surélève plus que l’herbe');
+    assert.ok(surface(650) < 310 && surface(400) < 310, 'les deux surélèvent la surface de base');
+  });
+
+  it('les bonus initiaux popent à des positions valides', () => {
+    const game = createGame(teams);
+    assert.equal(game.pickups.length, 3);
+    for (const p of game.pickups) {
+      assert.ok(p.x >= 60 && p.x <= 740);
+      assert.ok(Math.abs(p.y - (surface(p.x) - 16)) < 0.01);
+      assert.ok(['shield', 'heal', 'mega', 'boost'].includes(p.type));
+    }
   });
 });

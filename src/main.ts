@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { Client, type Room } from 'colyseus.js';
-import { HEIGHT, MOUND_CENTERS, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
+import { HEIGHT, MOUNDS, surface, trajectory, WATER, WIDTH, type Game, type Team } from '../shared/game';
 import backgroundSource from '../assets/Fond.dc.html?raw';
 import moleSource from '../assets/Taupes.dc.html?raw';
 import moundSource from '../assets/Motte.dc.html?raw';
@@ -162,10 +162,21 @@ function createRenderer() {
         const mound = moundSource.match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
         const moleDefs = moleSource.match(/<defs>[\s\S]*?<\/defs>/)?.[0];
         if (background) {
-          const colors: Record<string, string> = { sky1: '#6fbde9', sky2: '#bfe3f3', sky3: '#f4edd2', sun: '#ffe08a', cloud: '#ffffff', warm: '0' };
+          const palettes: Record<string, string>[] = [
+            { sky1: '#6fbde9', sky2: '#bfe3f3', sky3: '#f4edd2', sun: '#ffe08a', cloud: '#ffffff', warm: '0' },
+            { sky1: '#6b5aa8', sky2: '#e8836b', sky3: '#ffd9a0', sun: '#ffb347', cloud: '#ffe6d5', warm: '0.22' },
+            { sky1: '#101736', sky2: '#2b3a67', sky3: '#647fae', sun: '#eef3ff', cloud: '#8fa5c8', warm: '0' },
+            { sky1: '#3d7be0', sky2: '#8fd0c9', sky3: '#eaf7c9', sun: '#fff3b0', cloud: '#ffffff', warm: '0' },
+          ];
+          const colors = palettes[Math.floor(Math.random() * palettes.length)];
           scene.load.svg('background', svgUrl(background.replace('viewBox="0 0 1920 1080"', 'viewBox="0 0 1920 880" preserveAspectRatio="none"').replace(/{{(\w+)}}/g, (_, key: string) => colors[key] ?? '')), { width: WIDTH * 2, height: HEIGHT * 2 });
         }
-        if (mound) scene.load.svg('mound', svgUrl(mound), { width: 600, height: 304 });
+        if (mound) scene.load.svg('mound-dirt', svgUrl(mound), { width: 600, height: 304 });
+        const moundSprites: Record<string, string> = {
+          rock: `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="152" viewBox="0 0 300 152"><polygon points="15,152 55,72 105,28 155,14 208,44 258,82 288,152" fill="#9aa4ae" stroke="#2e221d" stroke-width="5" stroke-linejoin="round"/><polygon points="105,28 155,14 170,80 120,95" fill="#c3cbd2" opacity="0.85"/><polygon points="208,44 258,82 230,152 185,110" fill="#7d8894" opacity="0.8"/><g stroke="#2e221d" stroke-width="3" fill="none" stroke-linecap="round"><path d="M120 95 L140 118 L132 140"/><path d="M185 110 L205 128"/></g><g fill="#6a7682"><circle cx="70" cy="110" r="6"/><circle cx="235" cy="120" r="5"/><circle cx="160" cy="60" r="4"/></g></svg>`,
+          grass: `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="152" viewBox="0 0 300 152"><path d="M8,152 C40,70 95,18 150,14 C205,18 260,70 292,152 Z" fill="#6aa84f" stroke="#2e221d" stroke-width="5" stroke-linejoin="round"/><path d="M40,140 C80,80 115,45 150,38 C120,70 95,110 80,148 Z" fill="#8fce6a" opacity="0.7"/><g stroke="#2e5d23" stroke-width="3" fill="none" stroke-linecap="round"><path d="M70 60 l-6 -14 M78 58 l2 -15 M225 55 l6 -14 M218 58 l-2 -15 M150 30 l0 -14"/></g><g><circle cx="95" cy="42" r="5" fill="#ffd34d" stroke="#2e221d" stroke-width="2"/><circle cx="205" cy="40" r="5" fill="#ef95a6" stroke="#2e221d" stroke-width="2"/><circle cx="150" cy="26" r="4" fill="#ffffff" stroke="#2e221d" stroke-width="2"/></g><g fill="#4c7d38"><ellipse cx="80" cy="115" rx="14" ry="7"/><ellipse cx="220" cy="120" rx="16" ry="8"/></g></svg>`,
+        };
+        for (const [kind, svg] of Object.entries(moundSprites)) scene.load.svg(`mound-${kind}`, svgUrl(svg), { width: 600, height: 304 });
         if (moleDefs) {
           snapshot?.teams.forEach((team, teamIndex) => {
             for (const pose of ['repos', 'marche-a', 'marche-b', 'saut', 'ko']) {
@@ -209,15 +220,21 @@ function createRenderer() {
             context.beginPath(); context.moveTo(0, WATER);
             for (let x = 0; x <= WIDTH; x++) context.lineTo(x, surface(x));
             context.lineTo(WIDTH, WATER); context.closePath(); context.fill();
-            if (scene.textures.exists('mound')) {
-              context.save(); context.clip();
-              const mound = scene.textures.get('mound').getSourceImage();
-              if (mound instanceof HTMLImageElement || mound instanceof HTMLCanvasElement) {
-                // shortcut: aligns hump top (image y≈15) with the raised surface so the mound reads as a bump, not a buried decal.
-                for (const cx of MOUND_CENTERS) context.drawImage(mound, cx - 150, surface(cx) - 15, 300, 152);
+            context.save(); context.clip();
+            for (const mnt of MOUNDS) {
+              const img = scene.textures.exists(`mound-${mnt.kind}`) ? scene.textures.get(`mound-${mnt.kind}`).getSourceImage() : null;
+              if (img instanceof HTMLImageElement || img instanceof HTMLCanvasElement) {
+                const h = mnt.width * 152 / 300;
+                const top = surface(mnt.x) - 15 * (mnt.width / 300);
+                context.drawImage(img, mnt.x - mnt.width / 2, top, mnt.width, h);
+                const grad = context.createLinearGradient(0, top + h - 40, 0, top + h + 6);
+                grad.addColorStop(0, 'rgba(169,120,85,0)');
+                grad.addColorStop(1, 'rgba(169,120,85,1)');
+                context.fillStyle = grad;
+                context.fillRect(mnt.x - mnt.width / 2, top + h - 40, mnt.width, 46);
               }
-              context.restore();
             }
+            context.restore();
             context.strokeStyle = '#6b8a50'; context.lineWidth = 8; context.beginPath();
             for (let x = 0; x <= WIDTH; x++) x === 0 ? context.moveTo(x, surface(x)) : context.lineTo(x, surface(x));
             context.stroke();

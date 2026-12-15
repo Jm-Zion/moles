@@ -3,17 +3,23 @@ export const HEIGHT = 480;
 export const WATER = 450;
 export const TURN_SECONDS = 30;
 export const MAX_JUMPS = 2;
-export const MOUND_CENTERS = [150, 650];
+export const MOVE_BUDGET = 240;
+export type MoundKind = 'dirt' | 'grass' | 'rock';
+export interface Mound { x: number; width: number; rise: number; kind: MoundKind }
+export const MOUNDS: Mound[] = [
+  { x: 150, width: 300, rise: 34, kind: 'dirt' },
+  { x: 400, width: 240, rise: 26, kind: 'grass' },
+  { x: 650, width: 240, rise: 48, kind: 'rock' },
+];
+export const MOUND_CENTERS = MOUNDS.map(m => m.x);
 const RADIUS = 9;
 const DT = 1 / 30;
-const MOUND_WIDTH = 290;
-const MOUND_RISE = 34;
 
 function moundHeight(x: number): number {
   let h = 0;
-  for (const cx of MOUND_CENTERS) {
-    const d = Math.abs(x - cx) / (MOUND_WIDTH / 2);
-    if (d < 1) h += Math.cos(d * Math.PI / 2) ** 2 * MOUND_RISE;
+  for (const m of MOUNDS) {
+    const d = Math.abs(x - m.x) / (m.width / 2);
+    if (d < 1) { const c = Math.cos(d * Math.PI / 2); h += (m.kind === 'rock' ? c ** 3 : c ** 2) * m.rise; }
   }
   return h;
 }
@@ -37,7 +43,7 @@ export interface Game {
   moles: Mole[]; holes: Hole[]; active: number; seconds: number;
   phase: 'playing' | 'projectile' | 'settling' | 'finished';
   projectile: Projectile | null; winner: number | null; settle: number;
-  moves: number[]; jumps: number; pickups: Pickup[]; nextPickupId: number;
+  moves: number[]; jumps: number; moveLeft: number; pickups: Pickup[]; nextPickupId: number;
 }
 
 export function surface(x: number): number {
@@ -47,6 +53,15 @@ export function surface(x: number): number {
 export function solid(x: number, y: number, holes: Hole[]): boolean {
   if (x < 0 || x >= WIDTH || y < surface(x) || y >= WATER) return false;
   return !holes.some(h => (x - h.x) ** 2 + (y - h.y) ** 2 < h.r ** 2);
+}
+
+function spawnPickup(game: Game, x: number, y: number): void {
+  const type = PICKUP_TYPES[Math.floor(Math.random() * PICKUP_TYPES.length)];
+  game.pickups.push({ id: game.nextPickupId++, x, y, type });
+}
+
+function randomPickupX(): number {
+  return 60 + Math.random() * (WIDTH - 120);
 }
 
 export function createGame(teams: Team[], count = 4): Game {
@@ -66,14 +81,16 @@ export function createGame(teams: Team[], count = 4): Game {
       shield: false, mega: false, boost: false, dropped: false,
     });
   }
-  const pickups: Pickup[] = [260, 400, 540].map((px, i) => ({
-    id: i, x: px, y: surface(px) - 16, type: PICKUP_TYPES[i % PICKUP_TYPES.length],
-  }));
-  return {
+  const game: Game = {
     moles, holes: [], active: 0, seconds: TURN_SECONDS, phase: 'playing',
-    projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0,
-    pickups, nextPickupId: pickups.length,
+    projectile: null, winner: null, settle: 0, moves: [1, 0], jumps: 0, moveLeft: MOVE_BUDGET,
+    pickups: [], nextPickupId: 0,
   };
+  for (let i = 0; i < 3; i++) {
+    const px = randomPickupX();
+    spawnPickup(game, px, surface(px) - 16);
+  }
+  return game;
 }
 
 function touching(m: Mole, holes: Hole[]): boolean {
@@ -154,8 +171,13 @@ function nextTurn(game: Game): void {
   game.active = candidates[game.moves[nextTeam] % candidates.length].i;
   game.moves[nextTeam]++;
   game.jumps = 0;
+  game.moveLeft = MOVE_BUDGET;
   game.phase = 'playing';
   game.seconds = TURN_SECONDS;
+  if (Math.random() < 0.5 && game.pickups.length < 5) {
+    const px = randomPickupX();
+    spawnPickup(game, px, surface(px) - 16);
+  }
 }
 
 function collectPickups(game: Game): void {
@@ -175,16 +197,19 @@ function dropDeadPickups(game: Game): void {
   for (const mole of game.moles) {
     if (mole.hp > 0 || mole.dropped) continue;
     mole.dropped = true;
-    const type = PICKUP_TYPES[game.nextPickupId % PICKUP_TYPES.length];
-    game.pickups.push({ id: game.nextPickupId++, x: mole.x, y: Math.min(mole.y - 12, WATER - 14), type });
+    spawnPickup(game, mole.x, Math.min(mole.y - 12, WATER - 14));
   }
 }
 
 export function tick(game: Game, direction: number): void {
   if (game.phase === 'finished') return;
   const active = game.moles[game.active];
-  if (game.phase === 'playing' && active.hp > 0) active.vx = Math.max(-1, Math.min(1, direction)) * 85;
+  const prevX = active.x;
+  if (game.phase === 'playing' && active.hp > 0) {
+    active.vx = game.moveLeft > 0 ? Math.max(-1, Math.min(1, direction)) * 85 : 0;
+  }
   for (const mole of game.moles) moveMole(mole, game);
+  if (game.phase === 'playing') game.moveLeft = Math.max(0, game.moveLeft - Math.abs(active.x - prevX));
   collectPickups(game);
   dropDeadPickups(game);
   if (game.phase === 'playing') {
